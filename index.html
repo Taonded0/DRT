@@ -1,1078 +1,2039 @@
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.2, maximum-scale=1.2, user-scalable=no">
-<title>DICE RUGBY TACTICS</title>
+<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8">
+
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>DICE RUGBY TACTICS - VS CPU (17 Lines)</title>
+
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Noto+Sans+JP:wght@500;700;900&display=swap');
 
-  body {
-    font-family: 'Orbitron', 'Noto Sans JP', -apple-system, sans-serif;
-    background: #090a0f;
-    background-image: 
-      radial-gradient(circle at 50% 10%, rgba(0, 242, 254, 0.15) 0%, transparent 60%),
-      radial-gradient(circle at 80% 80%, rgba(79, 172, 254, 0.08) 0%, transparent 50%);
-    color: #e2e8f0;
-    text-align: center;
-    margin: 0;
-    padding: 6px 2px;
+body {
+  font-family: 'Orbitron', 'Noto Sans JP', -apple-system, sans-serif;
+  background: #090a0f;
+  background-image:
+    radial-gradient(circle at 50% 10%, rgba(0, 242, 254, 0.15) 0%, transparent 60%),
+    radial-gradient(circle at 80% 80%, rgba(255, 42, 109, 0.08) 0%, transparent 50%);
+  color: #e2e8f0;
+  text-align: center;
+  margin: 0;
+  padding: 6px 2px;
+  box-sizing: border-box;
+}
+
+/* ヘッダー */
+
+#game-header {
+width: 285px;
+margin: 0 auto 4px auto;
+background: rgba(18, 24, 38, 0.75);
+backdrop-filter: blur(12px);
+-webkit-backdrop-filter: blur(12px);
+border-radius: 8px;
+border: 1px solid rgba(0, 242, 254, 0.3);
+box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6), inset 0 0 10px rgba(0, 242, 254, 0.1);
+padding: 4px 6px;
+box-sizing: border-box;
+display: flex;
+justify-content: space-between;
+align-items: center;
+}
+
+.header-spacer { width: 12px; flex-shrink: 0; }
+
+#game-title {
+font-size: 19px;
+color: #ffffff;
+font-weight: 800;
+letter-spacing: 0.5px;
+margin: 0;
+white-space: nowrap;
+text-align: center;
+flex-grow: 1;
+text-shadow: 0 0 10px rgba(0, 242, 254, 0.6);
+}
+
+.rule-btn {
+  background: rgba(255, 255, 255, 0.05);
+  color: #00f2fe;
+  font-size: 12px;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 242, 254, 0.4);
+  cursor: pointer;
+  font-weight: bold;
+  flex-shrink: 0;
+  min-width: 26px;
+  min-height: 26px;
+  width: auto;
+  height: auto;
+  padding: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* キーボードフォーカスの可視化（アクセシビリティ向上） */
+button:focus-visible,
+.rule-btn:focus-visible,
+#controls button:focus-visible {
+  outline: 3px solid rgba(0, 242, 254, 0.7);
+  outline-offset: 2px;
+}
+
+/* アニメーションを嫌うユーザーへの配慮 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+#game-container {
+display: flex;
+flex-direction: column;
+align-items: center;
+max-width: 320px;
+margin: 0 auto;
+gap: 4px;
+}
+
+#board-wrapper {
+position: relative;
+width: 285px;
+height: 240px;
+background-color: #0c1421;
+background-image: 
+linear-gradient(rgba(0, 242, 254, 0.05) 1px, transparent 1px),
+linear-gradient(90deg, rgba(0, 242, 254, 0.05) 1px, transparent 1px);
+background-size: 10px 10px;
+border: 1px solid rgba(0, 242, 254, 0.4);
+box-shadow: 0 0 15px rgba(0, 0, 0, 0.8), 0 0 8px rgba(0, 242, 254, 0.15);
+box-sizing: border-box;
+margin: 0 auto;
+border-radius: 8px;
+display: flex;
+flex-direction: column;
+flex-shrink: 0;
+overflow: hidden;
+}
+
+/* 上下インゴール */
+
+.ingoal-zone {
+width: 100%;
+height: 18px;
+position: relative;
+box-sizing: border-box;
+flex-shrink: 0;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 10px;
+font-weight: 800;
+letter-spacing: 1px;
+}
+
+.ingoal-top {
+background: linear-gradient(180deg, rgba(0, 242, 254, 0.3) 0%, rgba(0, 242, 254, 0.05) 100%);
+border-bottom: 1.5px solid rgba(0, 242, 254, 0.8);
+color: #00f2fe;
+}
+
+.ingoal-bottom {
+background: linear-gradient(0deg, rgba(255, 42, 109, 0.3) 0%, rgba(255, 42, 109, 0.05) 100%);
+border-top: 1.5px solid rgba(255, 42, 109, 0.8);
+color: #ff6ec7;
+}
+
+#field-container {
+position: relative;
+width: 100%;
+flex-grow: 1;
+}
+
+.v-line {
+position: absolute;
+top: 0; bottom: 0;
+width: 1px;
+background-color: rgba(255, 255, 255, 0.15);
+z-index: 2;
+}
+
+.h-line {
+position: absolute;
+left: 0; right: 0;
+height: 1px;
+background-color: rgba(255, 255, 255, 0.15);
+z-index: 2;
+}
+
+.h-line.center-line {
+border-top: 1px dashed rgba(255, 255, 255, 0.5);
+background: none;
+}
+
+#ball-token {
+position: absolute;
+width: 18px;
+height: 24px;
+border-radius: 50% / 50%;
+transition: left 0.25s linear, top 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+transform: translate(-50%, -50%) rotate(-35deg);
+box-shadow: 0 0 10px #00f2fe, 0 0 20px #00f2fe;
+z-index: 10;
+background: radial-gradient(ellipse at 35% 35%, #ffffff 0%, #00f2fe 70%, #006699 100%);
+border: 1px solid #ffffff;
+}
+
+#ball-token.com-ball {
+box-shadow: 0 0 10px #ff2a6d, 0 0 20px #ff2a6d;
+background: radial-gradient(ellipse at 35% 35%, #ffffff 0%, #ff2a6d 70%, #990033 100%);
+}
+
+#controls {
+width: 285px;
+background: rgba(18, 24, 38, 0.75);
+backdrop-filter: blur(12px);
+-webkit-backdrop-filter: blur(12px);
+padding: 5px;
+border-radius: 8px;
+box-sizing: border-box;
+border: 1px solid rgba(255, 255, 255, 0.08);
+box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.control-row {
+display: flex;
+gap: 5px;
+margin-bottom: 3px;
+align-items: stretch;
+}
+
+.control-col-left {
+width: 110px;
+background: rgba(10, 14, 23, 0.8);
+border: 1px solid rgba(255, 255, 255, 0.08);
+border-radius: 6px;
+padding: 3px 5px;
+font-size: 10px;
+display: flex;
+flex-direction: column;
+justify-content: space-around;
+text-align: left;
+box-sizing: border-box;
+flex-shrink: 0;}
+
+.control-col-right {
+flex: 1;
+display: flex;
+flex-direction: column;
+text-align: left;
+background: rgba(10, 14, 23, 0.8);
+border: 1px solid rgba(255, 255, 255, 0.08);
+border-radius: 6px;
+padding: 4px 6px;
+box-sizing: border-box;
+}
+
+.status-item {
+display: flex;
+justify-content: space-between;
+align-items: center;
+color: #94a3b8;
+width: 100%;
+}
+
+label { font-size: 10px; color: #00f2fe; font-weight: 700; letter-spacing: 0.5px; }
+
+select {
+font-family: inherit;
+font-size: 13.5px;
+font-weight: 700;
+padding: 2px 4px;
+border-radius: 4px;
+border: 1px solid rgba(0, 242, 254, 0.3);
+width: 100%;
+box-sizing: border-box;
+background: #0d131d;
+color: #ffffff;
+margin-bottom: 4px;
+outline: none;
+}
+
+#controls button#roll-btn {
+background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+color: #090a0f;
+font-family: 'Orbitron', sans-serif;
+font-size: 12px;
+font-weight: 900;
+cursor: pointer;
+padding: 6px;
+letter-spacing: 1px;
+border-radius: 4px;
+border: none;
+box-shadow: 0 0 12px rgba(0, 242, 254, 0.4);
+transition: all 0.2s;
+margin-top: 4px;
+}
+
+#controls button#roll-btn.is-steal {
+background: linear-gradient(135deg, #ff6ec7 0%, #d63031 100%);
+color: #ffffff;
+box-shadow: 0 0 12px rgba(255, 118, 117, 0.6);
+}
+
+#controls button#roll-btn:disabled {
+background: #1e293b;
+color: #475569;
+box-shadow: none;
+cursor: not-allowed;
+}
+
+#dice-result-container {
+display: flex;
+align-items: center;
+gap: 5px;
+width: 100%;
+margin: 3px 0;
+box-sizing: border-box;
+}
+
+#dice-color-box {
+width: 105px;
+height: 20px;
+border-radius: 3px;
+border: 1px solid rgba(255, 255, 255, 0.2);
+background-color: #1e293b;
+flex-shrink: 0;
+}
+
+#dice-text-box {
+flex-grow: 1;
+height: 20px;
+border-radius: 3px;
+border: 1px solid rgba(255, 255, 255, 0.1);
+display: flex;
+align-items: center;
+justify-content: center;
+font-weight: 700;
+font-size: 15px;
+background-color: rgba(10, 14, 23, 0.9);
+color: #ffffff;
+letter-spacing: 0.5px;
+}
+
+#log {
+font-size: 10.5px;
+font-weight: 500;
+color: #cbd5e1;
+min-height: 22px;
+background: rgba(10, 14, 23, 0.9);
+padding: 4px 6px;
+border-radius: 4px;
+border: 1px solid rgba(255, 255, 255, 0.05);
+text-align: left;
+box-sizing: border-box;
+display: flex;
+align-items: center;
+}
+
+#channel-guide-panel {
+background: rgba(10, 14, 23, 0.8);
+border: 1px solid rgba(255, 255, 255, 0.05);
+border-radius: 6px;
+padding: 4px 5px;
+margin-top: 2px;
+box-sizing: border-box;
+text-align: left;
+}
+
+#channel-guide-title {
+font-size: 10px;
+color: #00f2fe;
+font-weight: 700;
+margin-bottom: 3px;
+border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.channel-guide-item {
+display: flex;
+justify-content: space-between;
+align-items: center;
+margin-bottom: 2px;
+font-size: 10.5px;
+}
+
+.channel-guide-name { color: #ffffff; width: 88px;　font-size: 9.5px;　overflow: hidden; white-space: nowrap; font-weight: 500; }
+
+.channel-guide-colors { display: flex; gap: 1.5px; }
+
+#modal-overlay {
+position: fixed;
+top: 0; left: 0; width: 100%; height: 100%;
+background: rgba(5, 7, 12, 0.85);
+backdrop-filter: blur(8px);
+display: none;
+justify-content: center;
+align-items: center;
+z-index: 100;
+}
+
+#modal-content {
+background: #0d131d;
+border: 1px solid rgba(0, 242, 254, 0.4);
+border-radius: 10px;
+width: 90%;
+max-width: 300px;
+padding: 12px;
+box-sizing: border-box;
+display: flex;
+flex-direction: column;
+text-align: left;
+}
+
+#modal-header {
+display: flex; justify-content: space-between; align-items: center;
+border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 6px; margin-bottom: 8px;
+}
+
+#modal-title { font-size: 13px; color: #00f2fe; font-weight: 700; }
+
+.close-btn { background: rgba(255, 255, 255, 0.05); color: #94a3b8; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 4px; font-size: 10px; padding: 2px 8px; cursor: pointer; }
+
+#modal-body { font-size: 10.5px; line-height: 1.5; color: #cbd5e1; }
+
+.tutorial-section { margin-bottom: 8px; background: rgba(255, 255, 255, 0.03); padding: 6px; border-radius: 4px; border-left: 3px solid #00f2fe; }
+
+.tutorial-section h4 { margin: 0 0 3px 0; color: #00f2fe; font-size: 11px; }
+
+.tutorial-section p { margin: 0; }
+
+.restart-btn {
+background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+color: #090a0f;
+font-weight: bold;
+border: none;
+border-radius: 4px;
+padding: 6px 12px;
+margin-top: 8px;
+cursor: pointer;
+font-family: inherit;
+font-size: 12px;
+}
+
+/* ===== スマートフォン対応 ===== */
+
+* {
     box-sizing: border-box;
-    overflow: hidden;
-    user-select: none;
-  }
+}
 
-  /* ヘッダー */
-  #game-header {
-    width: 285px;
-    margin: 0 auto 4px auto;
-    background: rgba(18, 24, 38, 0.75);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-radius: 8px;
-    border: 1px solid rgba(0, 242, 254, 0.3);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6), inset 0 0 10px rgba(0, 242, 254, 0.1);
-    padding: 3px 6px;
-    box-sizing: border-box;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
+html {
+    min-height: 100%;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
 
-  .header-spacer {
-    width: 18px;
-    flex-shrink: 0;
-  }
-
-  #game-title {
-    font-size: 13px;
-    color: #ffffff;
-    font-weight: 800;
-    letter-spacing: 1.5px;
-    margin: 0;
-    white-space: nowrap;
-    text-align: center;
-    flex-grow: 1;
-    text-shadow: 0 0 10px rgba(0, 242, 254, 0.6);
-  }
-
-  .rule-btn {
-    background: rgba(255, 255, 255, 0.05);
-    color: #00f2fe;
-    font-size: 10px;
-    border-radius: 4px;
-    border: 1px solid rgba(0, 242, 254, 0.4);
-    cursor: pointer;
-    font-weight: bold;
-    flex-shrink: 0;
-    width: 20px;
-    height: 18px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.2s;
-  }
-  .rule-btn:hover {
-    background: rgba(0, 242, 254, 0.2);
-    box-shadow: 0 0 8px rgba(0, 242, 254, 0.5);
-  }
-
-  #game-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    max-width: 320px;
-    margin: 0 auto;
-    gap: 4px;
-  }
-
-  #board-wrapper {
-    position: relative;
-    width: 285px;
-    height: 195px;
-    background-color: #0c1421;
-    background-image: 
-      linear-gradient(rgba(0, 242, 254, 0.05) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0, 242, 254, 0.05) 1px, transparent 1px);
-    background-size: 10px 10px;
-    border: 1px solid rgba(0, 242, 254, 0.4);
-    box-shadow: 0 0 15px rgba(0, 0, 0, 0.8), 0 0 8px rgba(0, 242, 254, 0.15);
-    box-sizing: border-box;
-    margin: 0 auto;
-    border-radius: 8px;
-    display: flex;
-    flex-direction: column;
-    flex-shrink: 0;
-    overflow: hidden;
-  }
-
-  .ingoal-header {
+body {
     width: 100%;
-    height: 26px;
-    background: linear-gradient(180deg, rgba(235, 47, 6, 0.4) 0%, rgba(235, 47, 6, 0.15) 100%);
-    position: relative;
-    box-sizing: border-box;
-    border-bottom: 1.5px solid rgba(255, 77, 77, 0.8);
-    flex-shrink: 0;
-    box-shadow: 0 0 10px rgba(235, 47, 6, 0.3);
-  }
-
-  .goal-post {
-    position: absolute;
-    width: 30px;
-    height: 28px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 5;
-    bottom: -2px; 
-  }
-
-  .goal-post::before, .goal-post::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    width: 2px;
-    height: 100%;
-    background-color: #ffffff;
-    box-shadow: 0 0 6px #ffffff;
-  }
-  .goal-post::before { left: 0; }
-  .goal-post::after { right: 0; }
-
-  .goal-post .crossbar {
-    position: absolute;
-    top: 45%;
-    left: 0;
-    width: 100%;
-    height: 2px;
-    background-color: #ffffff;
-    box-shadow: 0 0 6px #ffffff;
-    transform: translateY(-50%);
-  }
-
-  #field-container {
-    position: relative;
-    width: 100%;
-    flex-grow: 1;
-    overflow: visible;
-  }
-
-  .v-line {
-    position: absolute;
-    top: 0; bottom: 0;
-    width: 1px;
-    background-color: rgba(255, 255, 255, 0.15);
-    z-index: 2;
-  }
-
-  .h-line {
-    position: absolute;
-    left: 0; right: 0;
-    height: 1px;
-    background-color: rgba(255, 255, 255, 0.15);
-    z-index: 2;
-  }
-  .h-line.dashed { 
-    border-top: 1px dashed rgba(0, 242, 254, 0.8); 
-    background: none; 
-    height: 0; 
-    z-index: 3;
-    box-shadow: 0 0 4px rgba(0, 242, 254, 0.5);
-  }
-
-  .line-label {
-    position: absolute;
-    left: 4px;
-    font-size: 8px;
-    color: #00f2fe;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    transform: translateY(-50%);
-    z-index: 4;
-    text-shadow: 0 0 5px rgba(0, 242, 254, 0.8);
-  }
-
-  #ball-token {
-    position: absolute;
-    width: 10px;
-    height: 18px;
-    border-radius: 50% / 50%;
-    transition: left 0.5s cubic-bezier(0.25, 1, 0.5, 1), top 0.5s cubic-bezier(0.25, 1, 0.5, 1);
-    transform: translate(-50%, -50%) rotate(-15deg);
-    box-shadow: 0 0 10px #ff2a6d, 0 0 20px #ff2a6d;
-    z-index: 10;
-    background: radial-gradient(ellipse at 35% 35%, #ffffff 0%, #ff2a6d 70%, #990033 100%);
-    border: 1px solid #ffffff;
-  }
-
-  @keyframes kickPassArc {
-    0% { transform: translate(-50%, -50%) rotate(-15deg) scale(1); }
-    50% { transform: translate(-50%, -180%) rotate(180deg) scale(1.6); box-shadow: 0 0 25px #00f2fe; }
-    100% { transform: translate(-50%, -50%) rotate(360deg) scale(1); }
-  }
-  .kicking { animation: kickPassArc 3.0s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
-
-  #controls {
-    width: 285px;
-    background: rgba(18, 24, 38, 0.75);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    padding: 5px;
-    border-radius: 8px;
-    box-sizing: border-box;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-  }
-
-  .control-row {
-    display: flex;
-    gap: 5px;
-    margin-bottom: 3px;
-    align-items: stretch;
-  }
-
-  .control-col-left {
-    width: 100px;
-    background: rgba(10, 14, 23, 0.8);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 6px;
-    padding: 3px 5px;
-    font-size: 8.5px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-around;
-    text-align: left;
-    box-sizing: border-box;
-    flex-shrink: 0;
-  }
-
-  .control-col-right {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    text-align: left;
-    background: rgba(10, 14, 23, 0.8);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 6px;
-    padding: 4px 6px;
-    box-sizing: border-box;
-  }
-
-  .status-item {
-    display: flex;
-    justify-content: space-between;
-    color: #94a3b8;
-  }
-  
-  .channel-header-row {
-    margin-bottom: 2px;
-  }
-  
-  label { font-size: 8px; color: #00f2fe; font-weight: 700; letter-spacing: 0.5px; }
-
-  select {
-    font-family: inherit;
-    font-size: 9.5px;
-    padding: 2px 4px;
-    border-radius: 4px;
-    border: 1px solid rgba(0, 242, 254, 0.3);
-    width: 100%;
-    box-sizing: border-box;
-    background: #0d131d;
-    color: #ffffff;
-    margin-bottom: 4px;
-    outline: none;
-  }
-
-  #controls button#roll-btn { 
-    background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
-    color: #090a0f; 
-    font-family: 'Orbitron', sans-serif;
-    font-size: 10.5px;
-    font-weight: 800; 
-    cursor: pointer; 
-    padding: 4px;
-    letter-spacing: 1px;
-    border-radius: 4px;
-    border: none;
-    box-shadow: 0 0 12px rgba(0, 242, 254, 0.4);
-    transition: all 0.2s;
-  }
-  #controls button#roll-btn:hover { 
-    box-shadow: 0 0 18px rgba(0, 242, 254, 0.7);
-    filter: brightness(1.1);
-  }
-  #controls button#roll-btn:active {
-    transform: translateY(1px);
-    box-shadow: 0 0 6px rgba(0, 242, 254, 0.4);
-  }
-  #controls button#roll-btn:disabled { 
-    background: #1e293b; 
-    color: #475569;
-    box-shadow: none;
-    cursor: not-allowed; 
-  }
-  
-  #dice-result-container {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    width: 100%;
-    margin: 3px 0;
-    box-sizing: border-box;
-  }
-  
-  #dice-color-box {
-    width: 20px;
-    height: 18px;
-    border-radius: 3px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    background-color: #1e293b;
-    flex-shrink: 0;
-  }
-
-  #dice-text-box {
-    flex-grow: 1;
-    height: 18px;
-    border-radius: 3px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 700;
-    font-size: 8.5px;
-    background-color: rgba(10, 14, 23, 0.9);
-    color: #ffffff;
-    letter-spacing: 0.5px;
-  }
-
-  #log { 
-    font-size: 8.5px; 
-    color: #cbd5e1; 
-    min-height: 20px; 
-    background: rgba(10, 14, 23, 0.9); 
-    padding: 3px 6px; 
-    border-radius: 4px; 
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    text-align: left; 
-    box-sizing: border-box; 
-    display: flex;
-    align-items: center;
-  }
-
-  #channel-guide-panel {
-    background: rgba(10, 14, 23, 0.8);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    border-radius: 6px;
-    padding: 3px 5px;
-    margin-top: 2px;
-    box-sizing: border-box;
-    text-align: left;
-  }
-  #channel-guide-title {
-    font-size: 7.5px;
-    color: #00f2fe;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    margin-bottom: 2px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    padding-bottom: 1px;
-  }
-  .channel-guide-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 1.5px;
-    font-size: 7.5px;
-  }
-  .channel-guide-name {
-    color: #94a3b8;
-    font-weight: 500;
-    width: 82px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .channel-guide-colors {
-    display: flex;
-    gap: 1.5px;
-  }
-
-  /* モーダル */
-  #modal-overlay {
-    position: fixed;
-    top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(5, 7, 12, 0.85);
-    backdrop-filter: blur(8px);
-    display: none;
-    justify-content: center;
-    align-items: center;
-    z-index: 100;
-  }
-  #modal-content {
-    background: #0d131d;
-    border: 1px solid rgba(0, 242, 254, 0.4);
-    border-radius: 10px;
-    width: 90%;
-    max-width: 300px;
-    max-height: 85vh;
-    padding: 10px;
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    text-align: left;
-    box-shadow: 0 0 30px rgba(0, 242, 254, 0.2);
-    animation: fadeInScale 0.2s ease-out;
-  }
-  @keyframes fadeInScale {
-    from { transform: scale(0.95); opacity: 0; }
-    to { transform: scale(1); opacity: 1; }
-  }
-  #modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    padding-bottom: 4px;
-    margin-bottom: 6px;
-  }
-  #modal-title {
-    font-size: 11px;
-    color: #00f2fe;
-    font-weight: 700;
-    letter-spacing: 1px;
-  }
-  .close-btn {
-    background: rgba(255, 255, 255, 0.05);
-    color: #94a3b8;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 4px;
-    font-size: 8.5px;
-    padding: 2px 6px;
-    cursor: pointer;
-    width: auto;
-    margin: 0;
-  }
-  .close-btn:hover { color: #fff; border-color: #fff; }
-  #modal-body {
-    font-size: 8.5px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 6px 4px 16px;
+    overflow-x: hidden;
     overflow-y: auto;
-    max-height: 320px;
-    line-height: 1.4;
-    color: #cbd5e1;
-    padding-right: 2px;
-  }
-  .tutorial-section {
-    margin-bottom: 6px;
-    background: rgba(255, 255, 255, 0.03);
-    padding: 6px;
-    border-radius: 4px;
-    border-left: 2px solid #00f2fe;
-  }
-  .tutorial-section h4 {
-    margin: 0 0 3px 0;
-    color: #00f2fe;
-    font-size: 9px;
-  }
-  .tutorial-section p {
+    -webkit-overflow-scrolling: touch;
+}
+
+#game-container {
+    width: 100%;
+    max-width: 320px;
+    min-width: 0;
+    margin-inline: auto;
+    padding-bottom: 8px;
+}
+
+#game-header,
+#controls,
+#board-wrapper {
+    width: min(285px, calc(100vw - 16px));
+    max-width: 100%;
+}
+
+#board-wrapper {
+    height: 240px;
+    flex-shrink: 0;
+}
+
+#game-title {
+    min-width: 0;
+    font-size: clamp(14px, 4.8vw, 19px);
+    letter-spacing: 0.2px;
+}
+
+#controls {
+    min-width: 0;
+}
+
+.control-row {
+    min-width: 0;
+}
+
+.control-col-left {
+    width: 40%;
+    min-width: 0;
+    flex-shrink: 0;
+    overflow-wrap: anywhere;
+}
+
+.control-col-right {
+    min-width: 0;
+}
+
+#channel-select,
+#roll-btn {
+    min-height: 34px;
+}
+
+#controls button#roll-btn {
+    touch-action: manipulation;
+}
+
+.rule-btn,
+.close-btn,
+.restart-btn {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* チュートリアル・試合終了モーダル */
+
+#modal-overlay {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    padding: 12px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    align-items: center;
+    justify-content: center;
+}
+
+#modal-content {
+    width: min(300px, 100%);
+    max-width: 100%;
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    flex-shrink: 0;
+}
+
+#modal-body {
+    overflow-wrap: anywhere;
+}
+
+.tutorial-section {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 300px) {
+    #game-header,
+    #controls,
+    #board-wrapper {
+        width: calc(100vw - 16px);
+    }
+    #controls {
+        padding: 4px;
+    }
+    .control-row {
+        gap: 4px;
+    }
+    .control-col-left {
+        font-size: 9px;
+        padding: 3px;
+    }
+    .control-col-right {
+        padding: 4px;
+    }
+    #dice-color-box {
+        width: 34%;
+    }
+    .channel-guide-name {
+        width: 76px;
+        font-size: 10px;
+    }
+    #channel-guide-list .channel-guide-item {
+        min-width: 0;
+    }
+    #channel-guide-list .channel-guide-colors {
+        gap: 1px;
+        min-width: 0;
+    }
+    #channel-guide-list .channel-guide-colors span {
+        width: 17px !important;
+        padding-inline: 1px !important;
+        font-size: 8px !important;
+    }
+    #modal-title {
+        font-size: 11px;
+    }
+}
+
+@media (max-height: 500px) {
+    #modal-overlay {
+        align-items: flex-start;
+    }
+    #modal-content {
+        margin-block: auto;
+    }
+}
+
+/* ===== スマートフォン：モーダルのスクロール修正 ===== */
+
+#modal-overlay {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    box-sizing: border-box;
+    padding: 12px 8px;
+    display: none;
+    overflow: hidden;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    touch-action: pan-y;
+}
+
+#modal-content {
+    box-sizing: border-box;
+    width: min(300px, 100%);
+    max-width: 100%;
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    touch-action: pan-y;
+    flex-shrink: 1;
     margin: 0;
-    font-size: 8.5px;
-  }
-</style>
-</head>
-<body>
+}
 
-<div id="game-container">
-  <div id="game-header">
-    <div class="header-spacer"></div>
-    <div id="game-title">DICE RUGBY TACTICS</div>
-    <button class="rule-btn" onclick="openTutorialModal()">?</button>
-  </div>
+#modal-header {
+    flex-shrink: 0;
+}
 
-  <div id="board-wrapper">
-    <div class="ingoal-header">
-      <div class="goal-post"><div class="crossbar"></div></div>
-    </div>
-    <div id="field-container">
-      <div class="v-line" style="left: 10%;"></div>
-      <div class="v-line" style="left: 30%;"></div>
-      <div class="v-line" style="left: 50%;"></div>
-      <div class="v-line" style="left: 70%;"></div>
-      <div class="v-line" style="left: 90%;"></div>
-      <div id="ball-token"></div>
-    </div>
-  </div>
+#modal-body {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
 
-  <div id="controls">
-    <div class="control-row">
-      <div class="control-col-left">
-        <div class="status-item"><span>TRY ATTEMPT</span> <span id="try-count" style="color:#00f2fe; font-weight:bold;">1</span></div>
-        <div class="status-item"><span>PHASE</span> <span id="phase-num" style="color:#ffffff; font-weight:bold;">1/10</span></div>
-        <div class="status-item"><span>SCORE</span> <span id="score-tries" style="color:#ff2a6d; font-weight:bold;">0</span></div>
-      </div>
+.tutorial-section {
+    overflow-wrap: anywhere;
+}
 
-      <div class="control-col-right">
-        <div class="channel-header-row">
-          <label>ATTACK CHANNEL</label>
-        </div>
-        <select id="channel-select"></select>
-        <button id="roll-btn" onclick="executePlay()">EXECUTE</button>
-      </div>
-    </div>
+/* ===== トライ・セレブレーション演出 ===== */
 
-    <div id="channel-guide-panel">
-      <div id="channel-guide-title">DICE MATRIX</div>
-      <div id="channel-guide-list"></div>
-    </div>
+#try-celebration {
+    --try-color: #00f2fe;
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    overflow: hidden;
+    opacity: 0;
+}
 
-    <div id="dice-result-container">
-      <div id="dice-color-box"></div>
-      <div id="dice-text-box">-</div>
-    </div>
+#try-celebration.show {
+    animation: celebration-fade 1.4s ease-out both;
+}
 
-    <div id="log">カラーダイスの出目を予測、10フェイズ以内にトライを獲りきれ！</div>
-  </div>
+#try-celebration::before {
+    content: "";
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle,
+        #ffffff 0%,
+        var(--try-color) 15%,
+        transparent 70%
+    );
+    box-shadow:
+        0 0 35px 15px var(--try-color),
+        0 0 90px 35px var(--try-color);
+    opacity: 0;
+}
+
+#try-celebration.show::before {
+    animation: celebration-burst 1.15s ease-out both;
+}
+
+#try-celebration .try-title {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    padding: 0 8px;
+    color: #ffffff;
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(36px, 12vw, 58px);
+    font-weight: 900;
+    font-style: italic;
+    text-align: center;
+    letter-spacing: 2px;
+    -webkit-text-stroke: 1px var(--try-color);
+    text-shadow:
+        0 0 8px var(--try-color),
+        0 0 22px var(--try-color),
+        0 0 45px var(--try-color);
+}
+
+#try-celebration.show .try-title {
+    animation: celebration-title 1.3s cubic-bezier(.16, 1, .3, 1) both;
+}
+
+#try-celebration .try-subtitle {
+    position: relative;
+    z-index: 1;
+    margin-top: 8px;
+    color: var(--try-color);
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    text-shadow: 0 0 12px var(--try-color);
+}
+
+@keyframes celebration-fade {
+    0%   { opacity: 0; }
+    12%  { opacity: 1; }
+    65%  { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+@keyframes celebration-burst {
+    0% {
+        transform: scale(.2);
+        opacity: 0;
+    }
+    15% {
+        opacity: .95;
+    }
+    100% {
+        transform: scale(18);
+        opacity: 0;
+    }
+}
+
+@keyframes celebration-title {
+    0% {
+        transform: scale(.25) rotate(-8deg);
+        opacity: 0;
+    }
+    55% {
+        transform: scale(1.15) rotate(2deg);
+        opacity: 1;
+    }
+    75% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1.08);
+        opacity: 0;
+    }
+}
+
+/* 動きを減らす設定の端末では演出を簡略化 */
+
+@media (prefers-reduced-motion: reduce) {
+    #try-celebration.show,
+    #try-celebration.show::before,
+    #try-celebration.show .try-title {
+        animation-duration: .5s;
+    }
+}
+
+</style></head><body><div id="game-container"><div id="game-header"><div class="header-spacer"></div><div id="game-title">DICE RUGBY TACTICS</div><button class="rule-btn" onclick="openTutorialModal()">?</button>
+</div><div id="board-wrapper"><div class="ingoal-zone ingoal-top">TRY LINE</div><div id="field-container"><div class="v-line" style="left: 10%;"></div><div class="v-line" style="left: 30%;"></div><div class="v-line" style="left: 50%;"></div><div class="v-line" style="left: 70%;"></div><div class="v-line" style="left: 90%;"></div><div id="ball-token"></div></div><div class="ingoal-zone ingoal-bottom">TRY LINE</div></div><div id="controls"><div class="control-row"><div class="control-col-left"><div class="status-item"><span>ATTACKER</span> <span id="current-turn" style="color:#00f2fe; font-weight:bold;">YOU</span></div><div class="status-item"><span>PHASE</span> <span id="phase-num" style="color:#ffffff; font-weight:bold;">1/5</span></div><div class="status-item"><span>SCORE</span> <span id="score-text" style="color:#00f2fe; font-weight:bold;">0 - 0</span></div><div class="status-item" style="align-items: flex-start;"><span>STEAL</span> <span id="jackal-count" style="color:#ff6ec7; font-weight:bold; text-align:right; line-height:1.2;">YOU:2<br>COM:2</span></div></div><div class="control-col-right"><label id="channel-label">ATTACK CHANNEL</label>
+<select id="channel-select"></select>
+<button id="roll-btn" onclick="handleMainButton()">EXECUTE!</button>
+</div></div><div id="channel-guide-panel"><div id="channel-guide-title">DICE MATRIX</div><div id="channel-guide-list"></div></div><div id="dice-result-container"><div id="dice-color-box"></div><div id="dice-text-box">-</div></div><div id="log">5トライ先取で勝利！</div></div></div><div id="modal-overlay" onclick="closeTutorialModal(event)"><div id="modal-content" onclick="event.stopPropagation()"><div id="modal-header"><span id="modal-title">DICE RUGBY TACTICS RULES</span>
+<button class="close-btn" onclick="closeTutorialModal()">✕ CLOSE</button>
+</div><div id="modal-body"></div></div></div>
+
+  <div id="try-celebration" aria-hidden="true">
+  <div class="try-title">TRY!!</div>
+  <div class="try-subtitle">INCREDIBLE PLAY!</div>
 </div>
 
-<div id="modal-overlay" onclick="closeTutorialModal(event)">
-  <div id="modal-content" onclick="event.stopPropagation()">
-    <div id="modal-header">
-      <span id="modal-title">TUTORIAL / RULES</span>
-      <button class="close-btn" onclick="closeTutorialModal()">✕ CLOSE</button>
-    </div>
-    <div id="modal-body">
-      <div class="tutorial-section">
-        <h4>【ステップ1：ゲームの目的】</h4>
-        <p>・10フェイズ以内に画面最上部の「TRY ZONE」までボールを進めてトライを奪うこと！<br>
-        ・10フェイズ経過、ターンオーバー（TO）、または<strong>22mラインの外へ押し出される</strong>とゲームオーバーです。</p>
-      </div>
+  <script>
+let audioCtx = null;
+let gameTimers = new Set();
+let gameSessionId = 0;
 
-      <div class="tutorial-section">
-        <h4>【ステップ2：ピッチの3つのレーン構造】</h4>
-        <p>ピッチは縦のエリアによって3種類5つのレーンに分かれています。<br>
-        ・<strong>EL（エッジレーン / 外側）</strong>：大ゲインやキックパスが狙える反面、リスクも高い勝負どころ。<br>
-        ・<strong>HL（ハーフレーン / 中間）</strong>：パスやランで着実にゲインを重ねる戦術の要。<br>
-        ・<strong>CL（セントラルレーン / 中央）</strong>：攻撃の展開力を広げる司令塔エリア。</p>
-      </div>
+// ゲーム用タイマーを管理する
+function scheduleGameTimeout(callback, delay) {
+    const timer = {
+        id: null,
+        cancelled: false,
+        sessionId: gameSessionId,
+        callback: callback
+    };
 
-      <div class="tutorial-section">
-        <h4>【ステップ3：アタックチャンネルを選ぼう】</h4>
-        <p>ボールの位置で変わる選択肢からルートを選びます。<br>
-        ※<strong>中央（CL）にボールがある時は、左右のインサイド／アウトサイドでダイスの特徴が変化します！</strong><br>
-        ・<strong>Point</strong>：堅実に中央やサイドを突く基本の攻め。<br>
-        ・<strong>Inside</strong>：内側を突くパス。左右で安定型／突破型に分かれます。<br>
-        ・<strong>Middle</strong>：中央をダイナミックに攻めるルート。<br>
-        ・<strong>Outside</strong>：外側のスペースを狙う展開。左右でハイリスク型／連続加速型に分かれます。<br>
-        ・<strong>Short</strong>：ギャップを鋭く突き刺す攻撃ルート。<br>
-        ・<strong>Edge</strong>：最外側(EL)を限界まで攻めるルート。</p>
-      </div>
+    function run() {
+        timer.id = null;
 
-      <div class="tutorial-section">
-        <h4>【ステップ4：ダイスを振って進めよう】</h4>
-        <p>「<strong>EXECUTE</strong>」ボタンでダイスを振り、進むマスが決まります。<br>
-        ・<strong>数字</strong>：その数だけ前進！<br>
-        ・<strong>マイナス</strong>：ディフェンスに押し戻される…<br>
-        ・<strong>CB（クリーンブレイク）</strong>：次から進むマスが<strong>2倍</strong>にブースト！<br>
-        ・<strong>TO</strong>：ボールを奪われ即ゲームオーバー！</p>
-      </div>
+        if (timer.cancelled || timer.sessionId !== gameSessionId) {
+            gameTimers.delete(timer);
+            return;
+        }
 
-      <div class="tutorial-section">
-        <h4>【ステップ5：特殊な出目「1OP」と「1A」】</h4>
-        <p>・<strong>1OP（オフロードパス）</strong>：1マス進んだ後に追加ダイスでさらなる大ゲイン！<br>
-        ・<strong>1A（アドバンテージ）</strong>：逆サイドへ一発トライを狙うクロスキックが発動！</p>
-      </div>
-    </div>
-  </div>
-</div>
+        // 画面が非表示なら、ゲーム処理を進めず少し待つ
+        if (document.visibilityState === 'hidden') {
+            timer.id = setTimeout(run, 250);
+            return;
+        }
 
-<script>
-  const COLORS_META = [
-    { name: '赤', key: 'red', hex: '#ff2a6d' },
-    { name: '青', key: 'blue', hex: '#00f2fe' },
-    { name: '黄', key: 'yellow', hex: '#ffeaa7' },
-    { name: '紫', key: 'purple', hex: '#a29bfe' },
-    { name: '緑', key: 'green', hex: '#00b894' },
-    { name: '橙', key: 'orange', hex: '#ff7675' }
-  ];
-
-  // パステーブル（CL専用の左右独立テーブルを追加）
-  const PASS_TABLE = {
-    'Point':       { red: {val: 1, label: '1'}, blue: {val: 0, label: '0'}, yellow: {val: 0, label: '0'},  purple: {val: 1, label: '1'},  green: {val: 0, label: '0'},  orange: {val: 0, label: '0'} },
-    'Inside':      { red: {val: -1, label: '-1'}, blue: {val: 0, label: '0'},yellow: {val: 0, label: '0'},  purple: {val: 1, label: '1'},  green: {val: 1, label: '1'},  orange: {val: 1, label: '1'} },
-    'Middle':      { red: {val: 2, label: '2'}, blue: {val: -1, label: '-1'},yellow: {val: 0, label: '0'}, purple: {val: 0, label: '0'},  green: {val: 1, label: '1'},  orange: {val: '1OP', isOffload: true, label: '1OP'} },
-    'Short':       { red: {val: 2, label: '2'}, blue: {val: 3, isCNB: true, label: '3CB'}, yellow: {val: -1, label: '-1'},purple: {val: 0, label: '0'}, green: {val: 0, label: '0'},  orange: {val: 1, label: '1'} },
-    'Outside':     { red: {val: 1, label: '1'}, blue: {val: 2, label: '2'}, yellow: {val: 4, isCNB: true, label: '4CB'}, purple: {val: -2, label: '-2'}, green: {val: -1, label: '-1'}, orange: {val: 0, label: '0'} },
-    'Edge':        { red: {val: 0, label: '0'}, blue: {val: '1A', isKickPass: true, label: '1A'}, yellow: {val: 3, label: '3'},  purple: {val: 5, isCNB: true, label: '5CB'}, green: {val: 'TO', isTO: true, label: 'TO'}, orange: {val: -2, label: '-2'} },
-
-    // 【CL専用】インサイド（左HL）：堅実・安定型ルート
-    'Inside_Left': { red: {val: 1, label: '1'}, blue: {val: 1, label: '1'}, yellow: {val: 0, label: '0'}, purple: {val: 1, label: '1'}, green: {val: 2, label: '2'}, orange: {val: -1, label: '-1'} },
-    // 【CL専用】インサイド（右HL）：突破・展開型ルート
-    'Inside_Right':{ red: {val: -1, label: '-1'}, blue: {val: 0, label: '0'}, yellow: {val: 1, label: '1'}, purple: {val: 2, label: '2'}, green: {val: 0, label: '0'}, orange: {val: '1OP', isOffload: true, label: '1OP'} },
-
-    // 【CL専用】アウトサイド（左EL）：ハイリスク・一撃離脱型ルート（クロスキック1A／5CB狙い）
-    'Outside_Left':{ red: {val: 0, label: '0'}, blue: {val: '1A', isKickPass: true, label: '1A'}, yellow: {val: 5, isCNB: true, label: '5CB'}, purple: {val: -1, label: '-1'}, green: {val: 'TO', isTO: true, label: 'TO'}, orange: {val: 3, label: '3'} },
-    // 【CL専用】アウトサイド（右EL）：連続加速型ルート（着実なハイゲイン）
-    'Outside_Right':{ red: {val: 1, label: '1'}, blue: {val: 2, label: '2'}, yellow: {val: -1, label: '-1'}, purple: {val: 4, isCNB: true, label: '3CB'}, green: {val: 2, label: '2'}, orange: {val: 0, label: '0'} }
-  };
-
-  const TOTAL_LINES = 13; 
-  let linePositionsY = [];
-  let ballX = 2; 
-  let ballY = 10; 
-  let currentPhase = 1;
-  let maxPhases = 10;
-  let totalTries = 0;
-  let tryAttemptCount = 1;
-  let hasCleanBreak = false;
-
-  let currentAvailableOptions = [];
-  const X_POS = [10, 30, 50, 70, 90];
-
-  function setupBoard() {
-    linePositionsY = new Array(TOTAL_LINES);
-    const container = document.getElementById('field-container');
-    container.innerHTML = '';
-
-    ['10%', '30%', '50%', '70%', '90%'].forEach(leftPos => {
-      const vLine = document.createElement('div');
-      vLine.className = 'v-line';
-      vLine.style.left = leftPos;
-      container.appendChild(vLine);
-    });
-
-    const token = document.createElement('div');
-    token.id = 'ball-token';
-    container.appendChild(token);
-
-    for (let i = 0; i < TOTAL_LINES; i++) {
-      linePositionsY[i] = (i / (TOTAL_LINES - 1)) * 100;
+        gameTimers.delete(timer);
+        timer.callback();
     }
 
-    for (let i = 0; i < TOTAL_LINES; i++) {
-      const hLine = document.createElement('div');
-      if (i === 0) {
-        hLine.className = 'h-line';
-        hLine.style.top = '0px';
-      } else if (i === TOTAL_LINES - 2) {
-        hLine.className = 'h-line dashed';
-        hLine.style.top = linePositionsY[i] + '%';
-      } else if (i === TOTAL_LINES - 1) {
-        continue;
-      } else {
-        hLine.className = 'h-line';
-        hLine.style.top = linePositionsY[i] + '%';
-      }
-      container.appendChild(hLine);
+    timer.id = setTimeout(run, delay);
+    gameTimers.add(timer);
+
+    return timer;
+}
+
+// 個別のタイマーをキャンセルする
+function cancelGameTimeout(timer) {
+    if (!timer) return;
+
+    timer.cancelled = true;
+
+    if (timer.id !== null) {
+        clearTimeout(timer.id);
+        timer.id = null;
     }
 
-    const label22 = document.createElement('div');
-    label22.className = 'line-label';
-    label22.innerText = '22m';
-    label22.style.top = linePositionsY[TOTAL_LINES - 2] + '%';
-    container.appendChild(label22);
+    gameTimers.delete(timer);
+}
 
-    updateAvailableChannels();
-    updateDisplayImmediate();
-  }
+// ゲーム終了・リスタート時に全タイマーを消去する
+function clearGameTimers() {
+    gameSessionId++;
 
-  function updateAvailableChannels() {
-    const channelSelect = document.getElementById('channel-select');
-    channelSelect.innerHTML = '';
-    
-    if (ballX === 0) {
-      currentAvailableOptions = [
-        { label: 'Point (左EL)', x: 0, key: 'Point' },
-        { label: 'Inside (左HL)', x: 1, key: 'Inside' },
-        { label: 'Middle (CL)', x: 2, key: 'Middle' },
-        { label: 'Outside (右HL)', x: 3, key: 'Outside' },
-        { label: 'Edge (右EL)', x: 4, key: 'Edge' }
-      ];
-    } else if (ballX === 4) {
-      currentAvailableOptions = [
-        { label: 'Point (右EL)', x: 4, key: 'Point' },
-        { label: 'Inside (右HL)', x: 3, key: 'Inside' },
-        { label: 'Middle (CL)', x: 2, key: 'Middle' },
-        { label: 'Outside (左HL)', x: 1, key: 'Outside' },
-        { label: 'Edge (左EL)', x: 0, key: 'Edge' }
-      ];
-    } else if (ballX === 1) {
-      currentAvailableOptions = [
-        { label: 'Short (左EL)', x: 0, key: 'Short' },
-        { label: 'Point (左HL)', x: 1, key: 'Point' },
-        { label: 'Inside (CL)', x: 2, key: 'Inside' },
-        { label: 'Middle (右HL)', x: 3, key: 'Middle' },
-        { label: 'Outside (右EL)', x: 4, key: 'Outside' }
-      ];
-    } else if (ballX === 3) {
-      currentAvailableOptions = [
-        { label: 'Short (右EL)', x: 4, key: 'Short' },
-        { label: 'Point (右HL)', x: 3, key: 'Point' },
-        { label: 'Inside (CL)', x: 2, key: 'Inside' },
-        { label: 'Middle (左HL)', x: 1, key: 'Middle' },
-        { label: 'Outside (左EL)', x: 0, key: 'Outside' }
-      ];
-    } else {
-      // 駒が中央（CL: ballX === 2）にあるとき専用の選択肢（左右の出目を差別化）
-      currentAvailableOptions = [
-        { label: 'Point (CL)', x: 2, key: 'Point' },
-        { label: 'Inside (左HL)', x: 1, key: 'Inside_Left' },
-        { label: 'Inside (右HL)', x: 3, key: 'Inside_Right' },
-        { label: 'Outside (左EL)', x: 0, key: 'Outside_Left' },
-        { label: 'Outside (右EL)', x: 4, key: 'Outside_Right' }
-      ];
+    for (const timer of gameTimers) {
+        timer.cancelled = true;
+
+        if (timer.id !== null) {
+            clearTimeout(timer.id);
+            timer.id = null;
+        }
     }
 
-    currentAvailableOptions.forEach(optData => {
-      const opt = document.createElement('option');
-      opt.value = JSON.stringify(optData);
-      opt.innerText = optData.label;
-      channelSelect.appendChild(opt);
-    });
+    gameTimers.clear();
 
-    renderChannelGuidePanel();
-  }
-
-  function renderChannelGuidePanel() {
-    const guideList = document.getElementById('channel-guide-list');
-    guideList.innerHTML = '';
-
-    currentAvailableOptions.forEach(opt => {
-      const table = PASS_TABLE[opt.key];
-      const itemDiv = document.createElement('div');
-      itemDiv.className = 'channel-guide-item';
-
-      const nameSpan = document.createElement('div');
-      nameSpan.className = 'channel-guide-name';
-      nameSpan.innerText = opt.label;
-      itemDiv.appendChild(nameSpan);
-
-      const colorsContainer = document.createElement('div');
-      colorsContainer.className = 'channel-guide-colors';
-
-      COLORS_META.forEach(c => {
-        let cell = table[c.key];
-        let span = document.createElement('span');
-        span.style.background = c.hex;
-        span.style.color = '#000';
-        span.style.padding = '1px 2px';
-        span.style.borderRadius = '2px';
-        span.style.fontSize = '7px';
-        span.style.fontWeight = 'bold';
-        span.style.width = '14px';
-        span.style.textAlign = 'center';
-        span.style.display = 'inline-block';
-        span.innerText = cell.label;
-        span.title = `${c.name}: ${cell.label}`;
-        colorsContainer.appendChild(span);
-      });
-
-      itemDiv.appendChild(colorsContainer);
-      guideList.appendChild(itemDiv);
-    });
-  }
-
-  function openTutorialModal() {
-    document.getElementById('modal-overlay').style.display = 'flex';
-  }
-
-  function closeTutorialModal(event) {
-    if (!event || event.target.id === 'modal-overlay' || event.target.classList.contains('close-btn')) {
-      document.getElementById('modal-overlay').style.display = 'none';
+    if (window.stealTimer) {
+        cancelGameTimeout(window.stealTimer);
+        window.stealTimer = null;
     }
-  }
+}
 
-  function updateDisplayImmediate() {
-    const token = document.getElementById('ball-token');
-    token.style.transition = 'left 0.5s cubic-bezier(0.25, 1, 0.5, 1), top 0.5s cubic-bezier(0.25, 1, 0.5, 1)';
-    token.style.left = X_POS[ballX] + '%';
-    token.style.top = linePositionsY[ballY] + '%';
-    
-    document.getElementById('phase-num').innerText = currentPhase + '/10';
-    document.getElementById('try-count').innerText = tryAttemptCount;
-    document.getElementById('score-tries').innerText = totalTries;
-  }
+function initAudio() {
+if (!audioCtx) {
+const AudioContext = window.AudioContext || window.webkitAudioContext;
+audioCtx = new AudioContext();
+}
 
-  function animatePassingMovement(newX, newY, onComplete) {
-    const token = document.getElementById('ball-token');
-    token.style.transition = 'left 0.5s cubic-bezier(0.25, 1, 0.5, 1), top 0.5s cubic-bezier(0.25, 1, 0.5, 1)';
-    const startX = ballX;
+if (audioCtx.state === 'suspended') {
+audioCtx.resume();
+}
+}
 
-    if (startX === newX) {
-      token.style.top = linePositionsY[newY] + '%';
-      ballY = newY;
-      setTimeout(onComplete, 220);
-      return;
-    }
+// パス音
+function playPassSound() {
+if (document.visibilityState === 'hidden') return;
+initAudio();
 
-    let pathXIndices = [];
-    let stepDirection = (newX > startX) ? 1 : -1;
-    let curr = startX + stepDirection;
-    while (curr !== newX) {
-      pathXIndices.push(curr);
-      curr += stepDirection;
-    }
-    pathXIndices.push(newX);
+const bufferSize = audioCtx.sampleRate * 0.12;
+const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+const output = buffer.getChannelData(0);
 
-    let stepIdx = 0;
-    function jumpToNextIntermediateX() {
-      if (stepIdx < pathXIndices.length) {
-        let intermediateX = pathXIndices[stepIdx];
-        token.style.left = X_POS[intermediateX] + '%';
-        ballX = intermediateX;
-        stepIdx++;
-        setTimeout(jumpToNextIntermediateX, 200);
-      } else {
-        setTimeout(() => {
-          token.style.top = linePositionsY[newY] + '%';
-          ballY = newY;
-          setTimeout(() => { if (onComplete) onComplete(); }, 220);
-        }, 120);
-      }
-    }
-    jumpToNextIntermediateX();
-  }
+for (let i = 0; i < bufferSize; i++) {
+output[i] = Math.random() * 2 - 1;
+}
 
-  function executePlay() {
-    const selectedOption = JSON.parse(document.getElementById('channel-select').value);
-    const diceIndex = Math.floor(Math.random() * 6);
-    const rolledMeta = COLORS_META[diceIndex];
-    const cellData = PASS_TABLE[selectedOption.key][rolledMeta.key];
+const whiteNoise = audioCtx.createBufferSource();
+whiteNoise.buffer = buffer;
 
-    const colorBox = document.getElementById('dice-color-box');
-    colorBox.style.backgroundColor = rolledMeta.hex;
-    
-    const textBox = document.getElementById('dice-text-box');
-    textBox.innerText = cellData.isKickPass ? '1A (ADVANTAGE)' : (cellData.isOffload ? '1OP (OFFLOAD)' : cellData.label);
-    textBox.style.backgroundColor = '#0d131d';
-    textBox.style.color = '#00f2fe';
+const filter = audioCtx.createBiquadFilter();
+filter.type = 'bandpass';
+filter.Q.value = 3.0;
 
-    const isTO = (cellData.isTO || cellData.label === 'TO');
-    const isKickPass = cellData.isKickPass;
-    const isOffload = cellData.isOffload;
+const now = audioCtx.currentTime;
+filter.frequency.setValueAtTime(600, now);
+filter.frequency.exponentialRampToValueAtTime(2400, now + 0.06);
 
-    let tempSteps = 0;
-    let isNextCB = false;
-    const result = cellData.val;
+const gainNode = audioCtx.createGain();
+gainNode.gain.setValueAtTime(0.01, now);
+gainNode.gain.linearRampToValueAtTime(0.25, now + 0.05);
+gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
 
-    if (typeof result === 'number') {
-      tempSteps = result;
-      if (cellData.isCNB) isNextCB = true;
-    } else if (result === '1A' || result === '1OP' || result === '1a' || result === '1op') {
-      tempSteps = 1;
-    } else {
-      const cleanVal = parseInt(result);
-      if (!isNaN(cleanVal)) {
-        tempSteps = cleanVal;
-        if (cellData.isCNB) isNextCB = true;
-      } else {
-        tempSteps = 0;
-      }
-    }
+whiteNoise.connect(filter);
+filter.connect(gainNode);
+gainNode.connect(audioCtx.destination);
+whiteNoise.start(now);
+}
 
-    let logExtra = "";
-    if (hasCleanBreak && tempSteps > 0) {
-      tempSteps *= 2;
-      logExtra = " (BOOST x2!)";
-    }
+// ゲイン音
+function playGainSound(isPositive) {
+  if (document.visibilityState === 'hidden') return;
 
-    if (hasCleanBreak && tempSteps <= 0) {
-      hasCleanBreak = false;
-      logExtra = " (BOOST EXPIRED)";
-    }
+initAudio();
+const osc = audioCtx.createOscillator();
+const gain = audioCtx.createGain();
+const now = audioCtx.currentTime;
 
-    if (isNextCB) {
-      hasCleanBreak = true;
-      logExtra = " 【CLEAN BREAK! NEXT GAIN x2】";
-    }
+osc.type = 'sine';
 
-    let targetY = ballY - tempSteps;
-    let targetX = selectedOption.x;
+if (isPositive) {
+osc.frequency.setValueAtTime(220, now);
+osc.frequency.exponentialRampToValueAtTime(440, now + 0.15);
+} else {
+osc.frequency.setValueAtTime(350, now);
+osc.frequency.exponentialRampToValueAtTime(150, now + 0.2);
+}
 
-    let isOutside22m = (targetY >= TOTAL_LINES - 1);
-    if (isOutside22m) {
-      targetY = TOTAL_LINES - 1; 
-    }
-    if (targetY < 0) targetY = 0;
+gain.gain.setValueAtTime(0.2, now);
+gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
 
-    lockControls(true);
+osc.connect(gain);
+gain.connect(audioCtx.destination);
+osc.start(now);
+osc.stop(now + 0.2);
+}
 
-    animatePassingMovement(targetX, targetY, () => {
-      updateAvailableChannels();
+// 共通ホイッスル生成エンジン（単発「ピー！」仕様）
+function generateWhistleSound(duration) {
+if (document.visibilityState === 'hidden') return;
+initAudio();
 
-      if (checkWinCondition()) return;
+const now = audioCtx.currentTime;
+const osc1 = audioCtx.createOscillator();
+const osc2 = audioCtx.createOscillator();
+const mod = audioCtx.createOscillator();
+const modGain = audioCtx.createGain();
+const masterGain = audioCtx.createGain();
 
-      if (isTO) {
-        failGame("TURNOVER! ボールを奪われました...");
-        return;
-      }
-      if (isOutside22m) {
-        failGame("OUT OF BOUNDS! 22m外へ押し出されました...");
-        return;
-      }
+osc1.type = 'sine';
+osc1.frequency.setValueAtTime(1800, now);
+osc2.type = 'sine';
+osc2.frequency.setValueAtTime(2150, now);
 
-      if (isOffload) {
-        document.getElementById('log').innerText = `【${selectedOption.label}】➔ 1OP！ オフロードパス成功！...`;
+mod.type = 'sine';
+mod.frequency.setValueAtTime(30, now);
+modGain.gain.setValueAtTime(200, now);
 
-        setTimeout(() => {
-          const opRoll = Math.floor(Math.random() * 6);
+mod.connect(osc1.frequency);
+mod.connect(osc2.frequency);
 
-          if (opRoll === 0) {
-            failGame("OFFLOAD FAILED! ハンドリングエラー...");
-          } else {
-            const opGain = opRoll; 
-            
-            let opTargetY = ballY - opGain;
-            let isOpOutside = (opTargetY >= TOTAL_LINES - 1);
-            if (isOpOutside) opTargetY = TOTAL_LINES - 1;
-            if (opTargetY < 0) opTargetY = 0;
+masterGain.gain.setValueAtTime(0.01, now);
+masterGain.gain.linearRampToValueAtTime(0.35, now + 0.02);
+masterGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
-            document.getElementById('log').innerText = `OFFLOAD SUCCESS! ＋${opGain} GAIN!!`;
+osc1.connect(masterGain);
+osc2.connect(masterGain);
+masterGain.connect(audioCtx.destination);
 
-            const token = document.getElementById('ball-token');
-            ballY = opTargetY;
-            token.style.top = linePositionsY[ballY] + '%';
+mod.start(now);
+osc1.start(now);
+osc2.start(now);
 
-            setTimeout(() => {
-              if (isOpOutside) {
-                failGame("OUT OF BOUNDS! 22m外へ押し出されました...");
-                return;
-              }
-              if (checkWinCondition()) return;
+mod.stop(now + duration);
+osc1.stop(now + duration);
+osc2.stop(now + duration);
+}
 
-              currentPhase++;
-              if (currentPhase > maxPhases) {
-                failGame("PHASE LIMIT EXCEEDED!");
-                return;
-              }
+function playTurnoverSound() {
+generateWhistleSound(0.22);
+}
 
-              document.getElementById('phase-num').innerText = currentPhase + '/10';
-              lockControls(false);
-              updateAvailableChannels();
-            }, 800);
-          }
-        }, 500);
+function playTrySound() {
+generateWhistleSound(0.85);
+}
 
-        return;
-      }
+const WINNING_TRIES = 5;
 
-      if (isKickPass && (ballX === 0 || ballX === 4)) {
-        const originalEdgeX = ballX;
-        const originalY = ballY;
-        const targetEdgeX = (originalEdgeX === 0) ? 4 : 0;
-        const targetY = 0;
+const COLORS_META = [
+{ name: '赤', key: 'red', hex: '#ff2a6d' },
+{ name: '橙', key: 'orange', hex: '#ff7675' }, 
+{ name: '黄', key: 'yellow', hex: '#ffeaa7' },
+{ name: '緑', key: 'green', hex: '#00b894' },
+{ name: '青', key: 'blue', hex: '#00f2fe' },
+{ name: '紫', key: 'purple', hex: '#a29bfe' }
+];
 
-        document.getElementById('log').innerText = `【${selectedOption.label}】➔ 1A！ アドバンテージ！...`;
+const PASS_TABLE = {
+'Inside': { red: {val: -1, label: '-1'}, blue: {val: 0, label: '0'},yellow: {val: 1, label: '1'}, purple: {val: 1, label: '1'}, green: {val: 1, label: '1'}, orange: {val: 1, label: '1'} },
+'Middle': { red: {val: 2, label: '2'}, blue: {val: -1, label: '-1'},yellow: {val: 0, label: '0'}, purple: {val: 0, label: '0'}, green: {val: 1, label: '1'}, orange: {val: '1＋', isOffload: true, label: '1＋'} },
+'Short': { red: {val: 0, label: '0'}, blue: {val: 1, label: '1'}, yellow: {val: -1, label: '-1'},purple: {val: 4, label: '4'}, green: {val: 2, label: '2'}, orange: {val: 0, label: '0'} },
+'Outside': { red: {val: 1, label: '1'}, blue: {val: 2, label: '2'}, yellow: {val: 3, label: '3'}, purple: {val: 0, label: '0'}, green: {val: 0, label: '0'}, orange: {val: -1, label:'-1'} },
+'Edge': { red: {val: 5, label: '5'}, blue: {val: '1＋', isOffload: true, label: '1＋'}, yellow: {val: -2, label: '-2'}, purple: {val: 3, label: '3'}, green: {val: -1, label: '-1' }, orange: {val: 0, label: '0'} },
+'Inside_Left': { red: {val: -1, label: '-1'}, blue: {val: 0, label: '0'}, yellow: {val: 1, label: '1'}, purple: {val: 1, label: '1'}, green: {val: 1, label: '1'}, orange: {val: 1, label: '1'} },
+'Inside_Right':{ red: {val: 0, label: '0'}, blue: {val: 1, label: '1'}, yellow: {val: 0, label: '0'}, purple: {val: -1, label: '-1'}, green: {val: 2, label: '2'}, orange: {val: 2, label: '2'} },
+'Outside_Left':{ red: {val: 1, isAdvantage: true, label: '1A'}, blue: {val:0, label: '0'}, yellow: {val: -1, label: '-1'}, purple: {val: 3, label: '3'}, green: {val: 2, label: '2'}, orange: {val: 0, label: '0'} },
+'Outside_Right':{ red: {val: 1, label: '1'}, blue: {val: 2, label: '2'}, yellow: {val: 3, label: '3'}, purple: {val: 0, label: '0'}, green: {val: 0, label: '0'}, orange: {val: -1, label: '-1'} }
+};
 
-        setTimeout(() => {
-          document.getElementById('log').innerText = ` 逆サイドへクロスキック！！`;
+const STEAL_INTENT_CHANCE = {
+    earlyMinus2: 0.85,      // 序盤：-2 に仕掛ける確率
+    earlyMinus1: 0.65,      // 序盤：-1 に仕掛ける確率
+    midLeadOr22Minus2: 0.90, // 中盤（リード・2-2）：-2 に仕掛ける確率
+    midLeadOr22Minus1: 0.70, // 中盤（リード・2-2）：-1 に仕掛ける確率
+    midTrailingMinus2: 0.95,  // 中盤（ビハインド）：-2 に仕掛ける確率
+    midTrailingMinus1: 0.75,  // 中盤（ビハインド）：-1 に仕掛ける確率
+    midTrailingZero: 0.45,    // 中盤（ビハインド）：0 に仕掛ける確率
+    endMinus2: 0.95,          // 終盤（4-3 / 3-4 / 4-4）：-2 に仕掛ける確率
+    endMinus1: 0.80,          // 終盤（4-3 / 3-4 / 4-4）：-1 に仕掛ける確率
+    endGoalLineRush: 0.85     // 終盤（3-4 / 4-4）：自陣トライライン手前4ライン侵入時の全アタック
+};
 
-          const token = document.getElementById('ball-token');
-          token.style.transition = 'left 3.0s cubic-bezier(0.15, 0.85, 0.35, 1), top 3.0s cubic-bezier(0.15, 0.85, 0.35, 1)';
-          token.classList.add('kicking');
-          
-          ballX = targetEdgeX;
-          ballY = targetY;
-          token.style.left = X_POS[ballX] + '%';
-          token.style.top = linePositionsY[0] + '%';
+// ★17ライン仕様へリビルド（8マスゲインでトライ）
+const TOTAL_LINES = 17;
+const CENTER_LINE_INDEX = Math.floor(TOTAL_LINES / 2); // 8
+let linePositionsY = [];
+let ballX = 2;
+let ballY = CENTER_LINE_INDEX;
+let currentAttacker = 'P1';
+let currentPhase = 1;
+let maxPhases = 5;
+let p1Tries = 0;
+let comTries = 0;
+let p1StealCount = 2;
+let comStealCount = 2;
+let pendingPlayData = null; 
+let isStealWindowOpen = false;
+let currentAvailableOptions = [];
+const X_POS = [10, 30, 50, 70, 90];
 
-          setTimeout(() => {
-            token.classList.remove('kicking');
-            const isSuccess = Math.random() < 0.3333;
+function setupBoard() {
+linePositionsY = new Array(TOTAL_LINES);
+const container = document.getElementById('field-container');
+container.innerHTML = '';
 
-            if (isSuccess) {
-              totalTries++;
-              document.getElementById('score-tries').innerText = totalTries;
-              document.getElementById('log').innerText = `CATCH SUCCESS! クロスキックトライ成功！！`;
-              setTimeout(() => { resetGameSession(); }, 2500);
-            } else {
-              document.getElementById('log').innerText = `CATCH FAILED... 元の位置へ戻りフェイズ1リスタート。`;
-              
-              ballX = originalEdgeX;
-              ballY = originalY;
-              currentPhase = 1;
-              hasCleanBreak = false;
-              
-              token.style.transition = 'left 0.5s cubic-bezier(0.25, 1, 0.5, 1), top 0.5s cubic-bezier(0.25, 1, 0.5, 1)';
-              token.style.left = X_POS[ballX] + '%';
-              token.style.top = linePositionsY[ballY] + '%';
+['10%', '30%', '50%', '70%', '90%'].forEach(leftPos => {
+const vLine = document.createElement('div');
+vLine.className = 'v-line';
+vLine.style.left = leftPos;
+container.appendChild(vLine);
+});
 
-              setTimeout(() => {
-                lockControls(false);
-                updateAvailableChannels();
-                updateDisplayImmediate();
-                
-                document.getElementById('dice-color-box').style.backgroundColor = '#1e293b';
-                document.getElementById('dice-text-box').innerText = '-';
-                document.getElementById('dice-text-box').style.backgroundColor = 'rgba(10, 14, 23, 0.9)';
-                document.getElementById('dice-text-box').style.color = '#fff';
-              }, 600);
+const token = document.createElement('div');
+token.id = 'ball-token';
+container.appendChild(token);
+
+for (let i = 0; i < TOTAL_LINES; i++) {
+linePositionsY[i] = (i / (TOTAL_LINES - 1)) * 100;
+const hLine = document.createElement('div');
+hLine.className = (i === CENTER_LINE_INDEX) ? 'h-line center-line' : 'h-line';
+hLine.style.top = linePositionsY[i] + '%';
+container.appendChild(hLine);
+}
+
+updateAvailableChannels();
+updateDisplayImmediate();
+}
+
+function updateAvailableChannels() {
+const channelSelect = document.getElementById('channel-select');
+channelSelect.innerHTML = '';
+
+if (ballX === 0) {
+currentAvailableOptions = [
+{ label: 'BARREL (左HL)', x: 1, key: 'Inside' },
+{ label: 'ADEPT (CL)', x: 2, key: 'Middle' },
+{ label: 'SPREAD (右HL)', x: 3, key: 'Outside' },
+{ label: 'TANIWHA (右EL)', x: 4, key: 'Edge' }
+];
+} else if (ballX === 4) {
+currentAvailableOptions = [
+{ label: 'BARREL (右HL)', x: 3, key: 'Inside' },
+{ label: 'ADEPT (CL)', x: 2, key: 'Middle' },
+{ label: 'MAGE (左HL)', x: 1, key: 'Outside_Left' },
+{ label: 'SPREAD (左EL)', x: 0, key: 'Outside' }
+];
+} else if (ballX === 1) {
+currentAvailableOptions = [
+{ label: 'NINJA (左EL)', x: 0, key: 'Short' },
+{ label: 'BARREL (CL)', x: 2, key: 'Inside' },
+{ label: 'ADEPT (右HL)', x: 3, key: 'Middle' },
+{ label: 'SPREAD (右EL)', x: 4, key: 'Outside' }
+];
+} else if (ballX === 3) {
+currentAvailableOptions = [
+{ label: 'DRIVE (右EL)', x: 4, key: 'Inside_Right' },
+{ label: 'BARREL (CL)', x: 2, key: 'Inside' },
+{ label: 'ADEPT (左HL)', x: 1, key: 'Middle' },
+{ label: 'SPREAD (左EL)', x: 0, key: 'Outside' }
+];
+} else {
+currentAvailableOptions = [
+{ label: 'BARREL (左HL)', x: 1, key: 'Inside_Left' },
+{ label: 'DRIVE (右HL)', x: 3, key: 'Inside_Right' },
+{ label: 'MAGE (左EL)', x: 0, key: 'Outside_Left' },
+{ label: 'SPREAD (右EL)', x: 4, key: 'Outside_Right' }
+];
+}
+
+currentAvailableOptions.forEach(optData => {
+const opt = document.createElement('option');
+opt.value = JSON.stringify(optData);
+opt.innerText = optData.label;
+channelSelect.appendChild(opt);
+});
+
+renderChannelGuidePanel();
+}
+
+function renderChannelGuidePanel() {
+const guideList = document.getElementById('channel-guide-list');
+guideList.innerHTML = '';
+
+currentAvailableOptions.forEach(opt => {
+const table = PASS_TABLE[opt.key];
+const itemDiv = document.createElement('div');
+itemDiv.className = 'channel-guide-item';
+
+const nameSpan = document.createElement('div');
+nameSpan.className = 'channel-guide-name';
+nameSpan.innerText = opt.label;
+itemDiv.appendChild(nameSpan);
+
+const colorsContainer = document.createElement('div');
+colorsContainer.className = 'channel-guide-colors';
+
+COLORS_META.forEach(c => {
+let cell = table ? table[c.key] : null;
+let span = document.createElement('span');
+span.style.background = c.hex;
+span.style.color = '#000';
+span.style.padding = '1px 2px';
+span.style.borderRadius = '2px';
+span.style.fontSize = '10.5px';
+span.style.fontWeight = 'bold';
+span.style.width = '23px';
+span.style.textAlign = 'center';
+span.style.display = 'inline-block';
+span.innerText = cell ? cell.label : '-';
+colorsContainer.appendChild(span);
+});
+
+itemDiv.appendChild(colorsContainer);
+guideList.appendChild(itemDiv);
+});
+}
+
+function updateDisplayImmediate() {
+const token = document.getElementById('ball-token');
+token.style.left = X_POS[ballX] + '%';
+token.style.top = linePositionsY[ballY] + '%';
+
+if (currentAttacker === 'COM') {
+token.classList.add('com-ball');
+document.getElementById('current-turn').innerText = 'COM';
+document.getElementById('current-turn').style.color = '#ff6ec7';
+} else {
+token.classList.remove('com-ball');
+document.getElementById('current-turn').innerText = 'YOU';
+document.getElementById('current-turn').style.color = '#00f2fe';
+}
+
+document.getElementById('phase-num').innerText = currentPhase + '/5';
+document.getElementById('score-text').innerText = `${p1Tries} - ${comTries}`;
+document.getElementById('jackal-count').innerHTML = `YOU:${p1StealCount}<br>COM:${comStealCount}`;
+
+const mainBtn = document.getElementById('roll-btn');
+
+if (currentAttacker === 'COM' && p1StealCount > 0 && isStealWindowOpen) {
+mainBtn.innerText = "STEAL!";
+mainBtn.classList.add('is-steal');
+mainBtn.disabled = false;
+} else if (currentAttacker === 'COM') {
+mainBtn.innerText = "COM THINKING...";
+mainBtn.classList.remove('is-steal');
+mainBtn.disabled = true;
+} else {
+mainBtn.innerText = "EXECUTE!";
+mainBtn.classList.remove('is-steal');
+mainBtn.disabled = false;
+}
+}
+
+function animatePassingMovement(newX, newY, tempSteps, onComplete) {
+const token = document.getElementById('ball-token');
+const startX = ballX;
+const step = (newX > startX) ? 1 : -1;
+const diff = Math.abs(newX - startX);
+
+requestAnimationFrame(() => {
+
+if (diff === 0) {
+token.style.top = linePositionsY[newY] + '%';
+ballY = newY;
+if (tempSteps !== 0) playGainSound(tempSteps > 0);
+scheduleGameTimeout(onComplete, 300);
+return;
+}
+
+let currentX = startX;
+let count = 0;
+
+function moveOneStep() {
+if (count < diff) {
+currentX += step;
+token.style.left = X_POS[currentX] + '%';
+ballX = currentX;
+count++;
+playPassSound();
+
+scheduleGameTimeout(() => {
+moveOneStep();
+}, 300);
+} else {
+token.style.top = linePositionsY[newY] + '%';
+ballY = newY;
+if (tempSteps !== 0) playGainSound(tempSteps > 0);
+
+scheduleGameTimeout(onComplete, 300);
+}
+}
+
+moveOneStep();
+
+});
+}
+
+function getNumericStepValue(cellData) {
+    if (!cellData) return 0;
+    if (typeof cellData.val === 'number') return cellData.val;
+    const parsed = parseInt(cellData.val, 10);
+    return Number.isNaN(parsed) ? 0 : parsed;
+}
+
+function evaluateCpuOption(option) {
+    const table = PASS_TABLE[option.key];
+    if (!table) return 0;
+
+    const remainingToTry = (TOTAL_LINES - 1) - ballY;
+    const isLatePhase = currentPhase >= 4;
+    const isNearTry = remainingToTry <= 2;
+    const isFarAndLate = isLatePhase && remainingToTry >= 4;
+
+    let score = 0;
+
+    COLORS_META.forEach(colorMeta => {
+        const cell = table[colorMeta.key];
+        const step = getNumericStepValue(cell);
+        const hasOffload = Boolean(cell && cell.isOffload);
+        const hasAdvantage = Boolean(cell && cell.isAdvantage);
+
+        // 基本は「前に進む出目」を評価し、「後退する出目」を減点
+        if (step > 0) {
+            score += step * 3;
+        } else if (step < 0) {
+            score += step * 3.5;
+        }
+
+        // オフロード（1+）やアドバンテージ（1A）の追加価値
+        if (hasOffload) {
+            score += isFarAndLate ? 8 : 4;
+        }
+        if (hasAdvantage) {
+            score += currentPhase >= 3 ? 5 : 2;
+        }
+
+        // 【改善1】残り1〜2マスなら「確実に1以上が出やすいか」を重視
+        if (isNearTry) {
+            if (step >= remainingToTry) {
+                score += 18; // この出目ならトライ確定！
+            } else if (step >= 1 || hasOffload || hasAdvantage) {
+                score += 9;  // トライに近づける前進
+            } else if (step <= 0) {
+                score -= 8;  // 決めきれない出目は減点
             }
-          }, 3000); 
-        }, 2000); 
+        }
 
-        return;
-      }
+        // 【改善2】フェイズ4〜5でゴールが遠いなら、一発逆転（大きな前進・外展開・1+）を狙う
+        if (isFarAndLate) {
+            if (step >= 3) {
+                score += 10;
+            }
+            if (option.key.includes('Edge') || option.key.includes('Outside') || option.key.includes('Short')) {
+                score += 4;
+            }
+        }
 
-      currentPhase++;
-      document.getElementById('log').innerText = `【${selectedOption.label}】➔ [${rolledMeta.name}] ${cellData.label}${logExtra}`;
-
-      if (currentPhase > maxPhases) {
-        failGame("⏱️ PHASE LIMIT EXCEEDED!");
-        return;
-      }
-
-      document.getElementById('phase-num').innerText = currentPhase + '/10';
-      lockControls(false);
+        // 自陣側（ballY <= 3）での大きな後退リスクを抑制
+        if (ballY <= 3 && step < 0) {
+            score += step * 2;
+        }
     });
-  }
 
-  function checkWinCondition() {
-    if (ballY <= 0) {
-      totalTries++;
-      document.getElementById('score-tries').innerText = totalTries;
-      document.getElementById('log').innerText = `🎉 TRY!! トライ成功！！`;
-      
-      lockControls(true);
-      setTimeout(() => { resetGameSession(); }, 2500);
-      return true;
+    // 6面ダイスの平均値ベースに正規化し、わずかなランダム性を加える
+    return (score / 6) + (Math.random() * 5.5);
+}
+
+function selectCpuOption() {
+    if (!currentAvailableOptions || currentAvailableOptions.length === 0) {
+        return null;
     }
-    return false;
-  }
 
-  function failGame(reasonText) {
-    document.getElementById('log').innerText = `${reasonText} リスタート。`;
-    lockControls(true);
-    setTimeout(() => {
-      tryAttemptCount++;
-      resetGameSession();
-    }, 2500);
-  }
+    let bestOption = currentAvailableOptions[0];
+    let bestScore = -Infinity;
 
-  function resetGameSession() {
-    ballX = 2;
-    ballY = 10; 
+    currentAvailableOptions.forEach(option => {
+        const score = evaluateCpuOption(option);
+        if (score > bestScore) {
+            bestScore = score;
+            bestOption = option;
+        }
+    });
+
+    return bestOption;
+}
+
+
+function handleMainButton() {
+if (currentAttacker === 'COM' && isStealWindowOpen) {
+triggerSteal();
+} else if (currentAttacker === 'P1') {
+executePlay();
+}
+}
+
+function executePlay() {
+initAudio();
+let selectedOption;
+
+if (currentAttacker === 'P1') {
+selectedOption = JSON.parse(document.getElementById('channel-select').value);
+} else {
+selectedOption = selectCpuOption();
+}
+
+const diceIndex = Math.floor(Math.random() * 6);
+const rolledMeta = COLORS_META[diceIndex];
+const cellData = PASS_TABLE[selectedOption.key][rolledMeta.key];
+
+document.getElementById('dice-color-box').style.backgroundColor = rolledMeta.hex;
+
+const textBox = document.getElementById('dice-text-box');
+if (cellData.isOffload) {
+    textBox.innerText = '1＋ (OFFLOAD)';
+} else if (cellData.isAdvantage) {
+    textBox.innerText = '1A (ADVANTAGE)';
+} else {
+    textBox.innerText = cellData.label;
+}
+
+let tempSteps = 0;
+const result = cellData.val;
+
+if (typeof result === 'number') {
+tempSteps = result;
+} else {
+const cleanVal = parseInt(result);
+tempSteps = !isNaN(cleanVal) ? cleanVal : 0;
+}
+
+pendingPlayData = {
+selectedOption,
+cellData,
+tempSteps,
+isTO: (cellData.isTO || cellData.label === 'TO'),
+isOffload: cellData.isOffload,
+isAdvantage: cellData.isAdvantage
+};
+
+if (currentAttacker === 'COM') {
+lockControls(true);
+let targetY = ballY + tempSteps;
+let targetX = selectedOption.x;
+let isComTry = (targetY >= TOTAL_LINES - 1);
+let isPushedBackToOwnGoal = (targetY <= 0);
+
+if (targetY < 0) targetY = 0;
+if (targetY >= TOTAL_LINES) targetY = TOTAL_LINES - 1;
+
+if (tempSteps > 0) {
+document.getElementById('log').innerText = `【${selectedOption.label}】➔ ${tempSteps}前進！突破された！`;
+} else if (tempSteps < 0) {
+document.getElementById('log').innerText = `【${selectedOption.label}】➔ ${Math.abs(tempSteps)}後退！ビッグタックル！`;
+} else {
+document.getElementById('log').innerText = `【${selectedOption.label}】➔ ゲインさせない！`;
+}
+
+animatePassingMovement(targetX, targetY, tempSteps, () => {
+if (isComTry || isPushedBackToOwnGoal || cellData.isOffload || cellData.isAdvantage) {
+isStealWindowOpen = false;
+updateDisplayImmediate();
+proceedAfterPlay(pendingPlayData, isPushedBackToOwnGoal);
+} else {
+isStealWindowOpen = true;
+document.getElementById('log').innerText = `ブレイクダウン！スティール？（2秒以内）`;
+updateDisplayImmediate();
+
+window.stealTimer = scheduleGameTimeout(() => {
+if (isStealWindowOpen) {
+isStealWindowOpen = false;
+updateDisplayImmediate();
+proceedAfterPlay(pendingPlayData, isPushedBackToOwnGoal);
+}
+}, 2000);
+}
+});
+} else {
+processPlayResult(pendingPlayData);
+}
+}
+
+// プレイヤー側のスティール発動
+function triggerSteal() {
+if (!isStealWindowOpen || !pendingPlayData || currentAttacker !== 'COM') return;
+
+cancelGameTimeout(window.stealTimer);
+window.stealTimer = null;
+isStealWindowOpen = false;
+
+const steps = pendingPlayData.tempSteps;
+let successChance = 1 / 6;
+
+if (steps === -2) successChance = 5 / 6;
+else if (steps === -1) successChance = 4 / 6;
+else if (steps === 0) successChance = 3 / 6;
+else if (steps === 1) successChance = 2 / 6;
+else successChance = 1 / 6; // 2以上
+
+
+const roll = Math.random();
+const isSuccess = roll < successChance;
+
+if (isSuccess) {
+playTurnoverSound();
+document.getElementById('log').innerText = `🔥 スティール！ボールを奪い取った！`;
+pendingPlayData = null;
+
+scheduleGameTimeout(() => {
+switchTurn("ターンオーバー！");
+}, 1800);
+} else {
+if (p1StealCount > 0) {
+p1StealCount--;
+}
+updateDisplayImmediate();
+playTurnoverSound();
+document.getElementById('log').innerText = `💥 スティール失敗！相手フェイズがリセット！`;
+pendingPlayData = null;
+
+scheduleGameTimeout(() => {
+currentPhase = 1;
+document.getElementById('phase-num').innerText = currentPhase + '/5';
+updateDisplayImmediate();
+updateAvailableChannels();
+document.getElementById('log').innerText = `ペナルティによりCOMのフェイズがリセット！`;
+
+scheduleGameTimeout(() => {
+executePlay();
+}, 1500);
+}, 1800);
+}
+}
+
+// CPU側のスティール処理
+function triggerCpuSteal(tempSteps) {
+let successChance = 1 / 6;
+
+if (tempSteps === -2) successChance = 5 / 6;
+else if (tempSteps === -1) successChance = 4 / 6;
+else if (tempSteps === 0) successChance = 3 / 6;
+else if (tempSteps === 1) successChance = 2 / 6;
+else successChance = 1 / 6; // 2以上
+
+
+const roll = Math.random();
+const isSuccess = roll < successChance;
+
+document.getElementById('log').innerText = `🚨 COMがスティールを狙う！`;
+
+scheduleGameTimeout(() => {
+if (isSuccess) {
+playTurnoverSound();
+document.getElementById('log').innerText = `🔥 COMのスティール！ボールを奪われた！`;
+pendingPlayData = null;
+
+scheduleGameTimeout(() => {
+switchTurn("ターンオーバー！");
+}, 2000);
+} else {
+comStealCount--;
+updateDisplayImmediate();
+playTurnoverSound();
+document.getElementById('log').innerText = `💥 COMのスティール失敗！フェイズリセット！`;
+pendingPlayData = null;
+
+scheduleGameTimeout(() => {
+currentPhase = 1;
+document.getElementById('phase-num').innerText = currentPhase + '/5';
+lockControls(false);
+updateDisplayImmediate();
+updateAvailableChannels();
+document.getElementById('log').innerText = `COMのペナルティ！フェイズリセット！`;
+}, 2200);
+}
+}, 1200);
+}
+
+function proceedAfterPlay(playData, isPushedBackToOwnGoal) {
+pendingPlayData = null;
+isStealWindowOpen = false;
+updateDisplayImmediate();
+
+const { cellData, isTO, isOffload, isAdvantage } = playData;
+updateAvailableChannels();
+
+if (checkTryCondition()) return;
+
+if (isPushedBackToOwnGoal) {
+playTurnoverSound();
+switchTurnToGoalLine("トライラインに押し戻された!");
+return;
+}
+
+if (isTO) {
+playTurnoverSound();
+switchTurn("TURNOVER! スティールされた！");
+return;
+}
+
+if (isAdvantage) {
     currentPhase = 1;
-    hasCleanBreak = false;
-    lockControls(false);
-    updateAvailableChannels();
+    document.getElementById('phase-num').innerText = currentPhase + '/5';
+    playGainSound(true);
+    document.getElementById('log').innerText = `アドバンテージ！フェイズリセット！`;
+    
+    scheduleGameTimeout(() => {
+      if (currentAttacker === 'P1') {
+        lockControls(false);
+      } else {
+        document.getElementById('log').innerText = `COMのアドバンテージ...`;
+        scheduleGameTimeout(() => { executePlay(); }, 1200);
+      }
+    }, 800);
+    return;
+}
+
+if (isOffload) {
+document.getElementById('log').innerText = `オフロードパス！`;
+
+scheduleGameTimeout(() => {
+const offloadOutcomes = ['ERROR', 1, 2, 3, 4, 5];
+const opRollIndex = Math.floor(Math.random() * 6);
+const opResult = offloadOutcomes[opRollIndex];
+
+if (opResult === 'ERROR') {
+playTurnoverSound();
+switchTurn("Knock forward ノックフォワード...");
+} else {
+const opGain = opResult;
+let opTargetY = ballY + opGain;
+
+if (opTargetY < 0) opTargetY = 0;
+if (opTargetY >= TOTAL_LINES) opTargetY = TOTAL_LINES - 1;
+
+playGainSound(true);
+document.getElementById('log').innerText = `オフロード成功！ ＋${opGain} GAIN!!`;
+ballY = opTargetY;
+document.getElementById('ball-token').style.top = linePositionsY[ballY] + '%';
+
+scheduleGameTimeout(() => {
+if (checkTryCondition()) return;
+nextPhase();
+}, 600);
+}
+}, 600);
+return;
+}
+
+nextPhase();
+}
+
+function processPlayResult(playData) {
+pendingPlayData = null;
+isStealWindowOpen = false;
+updateDisplayImmediate();
+
+const { selectedOption, cellData, tempSteps, isTO, isOffload, isAdvantage } = playData;
+
+let targetY = ballY - tempSteps;
+let targetX = selectedOption.x;
+let isPushedBackToOwnGoal = (targetY >= TOTAL_LINES - 1);
+let isP1Try = (targetY <= 0);
+
+if (targetY < 0) targetY = 0;
+if (targetY >= TOTAL_LINES) targetY = TOTAL_LINES - 1;
+
+lockControls(true);
+
+if (tempSteps > 0) {
+document.getElementById('log').innerText = `【${selectedOption.label}】➔ ${tempSteps}前進！ゲインライン突破！`;
+} else if (tempSteps < 0) {
+document.getElementById('log').innerText = `【${selectedOption.label}】➔ ${Math.abs(tempSteps)}後退！激しいタックル！`;
+} else {
+document.getElementById('log').innerText = `【${selectedOption.label}】➔ ゲインできない！`;
+}
+
+animatePassingMovement(targetX, targetY, tempSteps, () => {
+updateAvailableChannels();
+
+if (checkTryCondition()) return;
+
+if (isPushedBackToOwnGoal) {
+playTurnoverSound();
+switchTurnToGoalLine("トライラインに押し戻された！");
+return;
+}
+
+let cpuWantsSteal = false;
+const totalTries = p1Tries + comTries;
+const canStealBase =
+    comStealCount > 0 &&
+    currentPhase < maxPhases &&
+    !isP1Try &&
+    !isTO &&
+    !isOffload &&
+    !isAdvantage;
+
+if (canStealBase) {
+    const isEndGame =
+        (comTries === 4 && p1Tries === 3) ||
+        (p1Tries === 3 && comTries === 4) ||
+        (p1Tries === 4 && comTries === 4);
+
+    if (isEndGame) {
+        const isMustWinOrTie =
+            (p1Tries === 3 && comTries === 4) ||
+            (p1Tries === 4 && comTries === 4);
+
+        if (tempSteps === -2) {
+            cpuWantsSteal = Math.random() < STEAL_INTENT_CHANCE.endMinus2;
+        } else if (tempSteps === -1) {
+            cpuWantsSteal = Math.random() < STEAL_INTENT_CHANCE.endMinus1;
+        } else if (isMustWinOrTie && targetY <= 3) {
+            cpuWantsSteal = Math.random() < STEAL_INTENT_CHANCE.endGoalLineRush;
+        }
+    } else if (comStealCount === 2) {
+        // 序盤・中盤は権利が2回あるときのみ使用（1回になったら終盤まで温存）
+        const isMidGame = totalTries >= 4 && totalTries <= 6;
+        const isEarlyTrigger = totalTries >= 3 || (comTries === 0 && p1Tries >= 2);
+
+        if (isMidGame) {
+            const isCpuTrailing = comTries < p1Tries && !(p1Tries === 2 && comTries === 2);
+
+            if (isCpuTrailing) {
+                if (tempSteps === -2) cpuWantsSteal = Math.random() < STEAL_INTENT_CHANCE.midTrailingMinus2;
+                else if (tempSteps === -1) cpuWantsSteal = Math.random() < STEAL_INTENT_CHANCE.midTrailingMinus1;
+                else if (tempSteps === 0) cpuWantsSteal = Math.random() < STEAL_INTENT_CHANCE.midTrailingZero;
+            } else {
+                // CPUリードまたは 2-2 同点
+                if (tempSteps === -2) cpuWantsSteal = Math.random() < STEAL_INTENT_CHANCE.midLeadOr22Minus2;
+                else if (tempSteps === -1) cpuWantsSteal = Math.random() < STEAL_INTENT_CHANCE.midLeadOr22Minus1;
+            }
+        } else if (isEarlyTrigger) {
+            if (tempSteps === -2) cpuWantsSteal = Math.random() < STEAL_INTENT_CHANCE.earlyMinus2;
+            else if (tempSteps === -1) cpuWantsSteal = Math.random() < STEAL_INTENT_CHANCE.earlyMinus1;
+        }
+    }
+}
+if (cpuWantsSteal) {
+    triggerCpuSteal(tempSteps);
+    return;
+}
+
+if (isTO) {
+    playTurnoverSound();
+    switchTurn("TURNOVER! スティールされた！");
+    return;
+}
+
+
+if (isAdvantage) {
+    currentPhase = 1;
+    document.getElementById('phase-num').innerText = currentPhase + '/5';
+    playGainSound(true);
+    document.getElementById('log').innerText = `アドバンテージ！フェイズリセット！`;
+    
+    scheduleGameTimeout(() => {
+        lockControls(false);
+    }, 800);
+    return;
+}
+
+if (isOffload) {
+document.getElementById('log').innerText = `【${selectedOption.label}】➔ 1前進、更にオフロードパス！`;
+
+scheduleGameTimeout(() => {
+const offloadOutcomes = ['ERROR', 1, 2, 3, 4, 5];
+const opRollIndex = Math.floor(Math.random() * 6);
+const opResult = offloadOutcomes[opRollIndex];
+
+if (opResult === 'ERROR') {
+playTurnoverSound();
+switchTurn("Knock forward ノックフォワード...");
+} else {
+const opGain = opResult;
+let opTargetY = ballY - opGain;
+
+if (opTargetY < 0) opTargetY = 0;
+if (opTargetY >= TOTAL_LINES) opTargetY = TOTAL_LINES - 1;
+
+playGainSound(true);
+document.getElementById('log').innerText = `パスが繋がった！ ＋${opGain} GAIN!!`;
+ballY = opTargetY;
+document.getElementById('ball-token').style.top = linePositionsY[ballY] + '%';
+
+scheduleGameTimeout(() => {
+if (checkTryCondition()) return;
+nextPhase();
+}, 600);
+}
+}, 600);
+return;
+}
+
+nextPhase();
+});
+}
+
+function nextPhase() {
+currentPhase++;
+
+if (currentPhase > maxPhases) {
+playTurnoverSound();
+switchTurn("アタックフェイズリミット！");
+return;
+}
+
+document.getElementById('phase-num').innerText = currentPhase + '/5';
+
+if (currentAttacker === 'P1') {
+lockControls(false);
+} else {
+document.getElementById('log').innerText = `COMのアタック...`;
+scheduleGameTimeout(() => { executePlay(); }, 1200);
+}
+}
+
+function checkTryCondition() {
+    if (
+        (currentAttacker === 'P1' && ballY <= 0) ||
+        (currentAttacker === 'COM' && ballY >= TOTAL_LINES - 1)
+    ) {
+
+        playTrySound();
+
+        if (currentAttacker === 'P1') {
+            p1Tries++;
+        } else {
+            comTries++;
+        }
+
+        document.getElementById('score-text').innerText =
+            `${p1Tries} - ${comTries}`;
+
+        const isFinal =
+            p1Tries >= WINNING_TRIES ||
+            comTries >= WINNING_TRIES;
+
+        const isP1 = currentAttacker === 'P1';
+        const winner = isP1 ? 'P1' : 'COM';
+
+        const celebration = document.getElementById('try-celebration');
+        const title = celebration.querySelector('.try-title');
+        const subtitle = celebration.querySelector('.try-subtitle');
+
+        celebration.style.setProperty(
+            '--try-color',
+            isP1 ? '#00f2fe' : '#ff2a6d'
+        );
+
+        if (isFinal) {
+            title.innerText = isP1 ? 'VICTORY!!' : 'DEFEAT...';
+            subtitle.innerText = 'FULL TIME';
+
+            celebration.style.setProperty(
+                '--try-color',
+                isP1 ? '#ffeaa7' : '#ff2a6d'
+            );
+        } else {
+            title.innerText = 'TRY!!';
+            subtitle.innerText = isP1 ? 'YOU SCORED!' : 'COM SCORED!';
+        }
+
+        celebration.classList.remove('show');
+        void celebration.offsetWidth;
+        celebration.classList.add('show');
+
+        if (isFinal) {
+            scheduleGameTimeout(() => {
+                showGameSetModal(winner);
+            }, 1700);
+            return true;
+        }
+
+        document.getElementById('log').innerText =
+            `🎉 TRY!! ${isP1 ? 'YOU' : 'COM'} トライ！！`;
+
+        scheduleGameTimeout(() => {
+            resetKickOff();
+        }, 2000);
+
+        return true;
+    }
+
+    return false;
+}
+
+function switchTurn(reasonText) {
+currentAttacker = (currentAttacker === 'P1') ? 'COM' : 'P1';
+pendingPlayData = null;
+isStealWindowOpen = false;
+
+document.getElementById('log').innerText = `${reasonText} 攻守交代！`;
+
+scheduleGameTimeout(() => {
+currentPhase = 1;
+updateDisplayImmediate();
+updateAvailableChannels();
+
+if (currentAttacker === 'COM') {
+lockControls(true);
+document.getElementById('log').innerText = `COMのアタック！`;
+scheduleGameTimeout(() => { executePlay(); }, 1200);
+} else {
+lockControls(false);
+document.getElementById('log').innerText = `YOUのアタック！`;
+}
+}, 1800);
+}
+
+function switchTurnToGoalLine(reasonText) {
+  currentAttacker = (currentAttacker === 'P1') ? 'COM' : 'P1';
+  pendingPlayData = null;
+  isStealWindowOpen = false;
+
+  // 17ラインにおける3つ手前ライン（COM攻撃なら14、P1攻撃なら3）
+  ballY = (currentAttacker === 'COM') ? TOTAL_LINES - 4 : 3;
+  
+  // ballX（横の位置）は変更せず、押された時のレーン(EL/HL/CL)をそのまま引き継ぐ！
+
+  document.getElementById('log').innerText = reasonText;
+
+  scheduleGameTimeout(() => {
+    currentPhase = 1;
     updateDisplayImmediate();
-    
-    document.getElementById('dice-color-box').style.backgroundColor = '#1e293b';
-    document.getElementById('dice-text-box').innerText = '-';
-    document.getElementById('dice-text-box').style.backgroundColor = 'rgba(10, 14, 23, 0.9)';
-    document.getElementById('dice-text-box').style.color = '#fff';
-    
-    document.getElementById('log').innerText = `ゲームスタート！10フェイズ以内にトライを獲りきれ！`;
+    updateAvailableChannels();
+
+    if (currentAttacker === 'COM') {
+      lockControls(true);
+      document.getElementById('log').innerText = `COMのアタック！ピンチ！`;
+      scheduleGameTimeout(() => { executePlay(); }, 1200);
+    } else {
+      lockControls(false);
+      document.getElementById('log').innerText = `YOUのトライチャンス！`;
+    }
+  }, 2000);
+}
+
+function resetKickOff(nextAttacker = null) {
+    ballX = 2;
+    ballY = CENTER_LINE_INDEX;
+    currentPhase = 1;
+
+    currentAttacker = nextAttacker ||
+        (currentAttacker === 'P1' ? 'COM' : 'P1');
+
+    pendingPlayData = null;
+    isStealWindowOpen = false;
+    window.stealTimer = null;
+
+    updateDisplayImmediate();
+    updateAvailableChannels();
+
+    if (currentAttacker === 'COM') {
+        lockControls(true);
+        document.getElementById('log').innerText =
+            'COMのアタックで再開！';
+
+        scheduleGameTimeout(() => {
+            executePlay();
+        }, 1200);
+    } else {
+        lockControls(false);
+        document.getElementById('log').innerText =
+            'YOUのアタックで再開！';
+    }
+}
+
+function lockControls(isLock) {
+document.getElementById('channel-select').disabled = isLock;
+document.getElementById('roll-btn').disabled = isLock;
+}
+
+function showGameSetModal(winner) {
+    clearGameTimers();
+    lockControls(true);
+    isStealWindowOpen = false;
+
+    const modal = document.getElementById('modal-overlay');
+
+  const modalHeader = document.getElementById('modal-header');
+  if(modalHeader){
+    modalHeader.style.display = 'none';
   }
 
-  function lockControls(isLock) {
-    document.getElementById('roll-btn').disabled = isLock;
-    document.getElementById('channel-select').disabled = isLock;
-  }
+  const title = document.getElementById('modal-title');
+  title.innerText = "NO SIDE!!";
 
-  window.addEventListener('DOMContentLoaded', () => {
-    setupBoard();
-  });
-</script>
-</body>
-</html>
+  const body = document.getElementById('modal-body');
+  const isP1Win = (winner === 'P1');
+
+  body.innerHTML = `
+  <div style="text-align: center; padding: 10px;">
+  <h2 style="color: ${isP1Win ? '#00f2fe' : '#ff2a6d'}; margin: 0 0 10px 0;">
+  ${isP1Win ? 'VICTORY!' : 'DEFEAT...'}
+  </h2>
+  <p style="font-size: 11px; margin-bottom: 15px;">
+  ${isP1Win ? '5トライ先取！見事COMを撃破！' : 'COMに5トライを奪われました...'}
+  </p>
+  <button class="restart-btn" onclick="restartGame()">RESTART GAME</button>
+  </div>
+  `;
+
+  modal.style.display = 'flex';
+}
+
+function restartGame() {
+    clearGameTimers();
+
+    p1Tries = 0;
+    comTries = 0;
+    p1StealCount = 2;
+    comStealCount = 2;
+
+    currentAttacker = 'P1';
+    currentPhase = 1;
+
+    pendingPlayData = null;
+    isStealWindowOpen = false;
+
+    document.getElementById('modal-overlay').style.display = 'none';
+    restoreTutorialModalText();
+
+    resetKickOff('P1');
+}
+
+function restoreTutorialModalText() {
+document.getElementById('modal-header').style.display = 'flex';
+document.getElementById('modal-title').innerText = "DICE RUGBY TACTICS";
+
+document.getElementById('modal-body').innerHTML = `
+<div class="tutorial-section">
+<h4>【対戦ルール】</h4>
+<p>・<strong>プレイヤーYOU</strong>: は画面上部のトライラインに向かって攻撃！<br>
+・5フェイズ終了、スティール、ノックフォワード、自陣トライラインに後退（3ライン前で再開）で攻守交代！<br>
+・フィールド盤の縦ラインを端からエッジレーン（EL）、ハーフレーン（HL）、セントラルレーン（CL）と呼びます。<br>
+  ボールの位置により選べるアタックチャンネルが変化します。アタックチャンネルを選択し、EXECUTEボタンをタップすると、
+  カラーダイスの結果によりアタックチャンネルに割り当てられたゲイン数の分だけボールが移動します。<br>
+・カラーダイスの出目を予測し、5フェイズ以内に相手トライラインに到達するとトライ（得点）です。<br>
+・ダイスマトリクスの数字はゲイン数を表しています。<br>
+・<strong>「１＋」</strong>は、１つ前進後にオフロードパス！自動判定により更に前進（最大＋５）！ノックフォワードのリスクも！<br>
+・<strong>「１A」</strong>（アドバンテージ）は、１つ前進後にフェイズ数が１にリセットされ、アタック継続！</p>
+</div>
+<div class="tutorial-section">
+<h4>【アタックチャンネル】</h4>
+<p>・<strong>BARREL（バレル）</strong>：ゲイン確率2/3、全ての局面で力強く前進！<br>
+・<strong>DRIVE（ドライブ）</strong>：右サイドを突き破って前に出る！<br> 
+・<strong>SPREAD（スプレッド）</strong>：外への展開、全ての局面でラインブレイクを狙う！<br>
+・<strong>MAGE（マージュ）</strong>：左サイドでゲームコントロール、相手のペナルティを誘発！<br>
+・<strong>ADEPT（アデプト）</strong>：中央が主戦場、オフロードパスの名手！<br> 
+・<strong>NINJA（ニンジャ）</strong>：隙を突いて、左ELを駆け上がる韋駄天！<br>
+・<strong>TANIWHA（タニファ）</strong>：右ELの怪物、超新星、豪快さとリスクも！</p>
+</div>
+<div class="tutorial-section">
+<h4>【スティールシステム（権利は2回）】</h4>
+<p>・相手のアタックフェイズ後、2秒以内にSTEALボタンをタップすると発動！（※トライライン到達時、１＋時、1A時は不可）<br>
+・<strong>成功確率</strong>：相手アタックが-2後退時は5/6、-1後退時は2/3、0の時は1/2、1前進時は1/3、2以上前進時は1/6。<br>
+・<strong>成功時</strong>：権利消費なしでボール奪取、攻守交替。<br> 
+・<strong>失敗時</strong>：権利を1つ消費し、相手のアタックフェイズがリセットされて再開。<br>
+・<strong>COMも思考してスティールを狙ってきます！</strong></p>
+</div>
+<div class="tutorial-section">
+<h4>【勝利条件】</h4><p>先に<strong>5トライ</strong>を取ったプレイヤーの勝利！</p></div>
+`;
+}
+
+function openTutorialModal() {
+restoreTutorialModalText();
+document.getElementById('modal-overlay').style.display = 'flex';
+}
+
+function closeTutorialModal(event) {
+    if (!event || event.target.id === 'modal-overlay' || event.target.classList.contains('close-btn')) {
+        const modalHeader = document.getElementById('modal-header');
+        const isGameSet = modalHeader && modalHeader.style.display === 'none';
+
+        if (isGameSet) {
+            restartGame();
+        } else {
+            document.getElementById('modal-overlay').style.display = 'none';
+        }
+    }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+setupBoard();
+});
+
+function suspendGameAudio() {
+    if (
+        audioCtx &&
+        audioCtx.state !== 'closed'
+    ) {
+        audioCtx.suspend().catch(() => {});
+    }
+}
+
+function stopGameOnHidden() {
+    if (document.visibilityState === 'hidden') {
+        suspendGameAudio();
+    }
+}
+
+document.addEventListener('visibilitychange', stopGameOnHidden);
+window.addEventListener('pagehide', suspendGameAudio);
+</script></body></html>
