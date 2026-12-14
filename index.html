@@ -1600,7 +1600,7 @@ if (targetY >= TOTAL_LINES) targetY = TOTAL_LINES - 1;
 lockControls(true);
 
 if (tempSteps > 0) {
-document.getElementById('log').innerText = `【${selectedOption.label}】➔ ${tempSteps}前進！ゲインライン突破！`;
+document.getElementById('log').innerText = `【${selectedOption.label}】➔ ${tempSteps}前進！ラインブレイク！`;
 } else if (tempSteps < 0) {
 document.getElementById('log').innerText = `【${selectedOption.label}】➔ ${Math.abs(tempSteps)}後退！激しいタックル！`;
 } else {
